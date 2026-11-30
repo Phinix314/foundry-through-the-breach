@@ -33,7 +33,8 @@
   - 0.0.8.2 Rework of the Main Tab as well as the consistent header. 
     - 0.0.8.2.1 Adding the creation of characteristics as tags to the characters 
     - 0.0.8.2.2 Syncing Wound counter from Main Tab / Combat Tab and allowing relative input (for setting negative numbers =-2
-    - 0.0.8.2.3 Linked wounds to token and created an hp bar (going to -21). Testing on multi client outstanding.
+    - 0.0.8.2.3 Linked wounds to token and created an hp bar (going to -21).
+    - 0.0.8.2.4 Enable Defense and Willpower tests from Main and Combat
 - 0.1.0  first usable table prototype
   
 
@@ -72,5 +73,8 @@
 - delete player decks of deleted charackters
 - Set TN sometimes maintains into the next duel. 
 - Resolve Conflict macro of GM does not clear structured Conflicts.
+- HP bar cant be set to negative from the token 
+- Having more then 4 Players (on 1080) the card docks overflow . 
+- Only GM can resolve ? 
 
 # Recomendations:

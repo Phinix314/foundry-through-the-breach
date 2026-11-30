@@ -644,13 +644,52 @@ export class TTBCharacterSheet extends ActorSheetV1 {
                 skill.inherentFlipModifier ?? 0
             );
 
-        const testOptions =
-            await openSkillTestDialog({
-                skill,
-                actingValue:
-                displayedActingValue,
-                inherentFlipModifier
-            });
+        const aspectLabel = ASPECT_LABELS[skill.aspect] ?? skill.aspect;
+
+        return this._openCharacterTest({
+            source: { type: "skill", id: skill.id, label: skill.name },
+            baseActingValue,
+            persistentModifier,
+            actingValueTooltip:
+                `Rank ${skill.rating} + ${aspectLabel} ${aspectValue}` +
+                ` | Misc: ${formatModifier(persistentModifier)}`,
+            inherentSuits: skill.inherentSuits ?? [],
+            inherentFlipModifier
+        });
+    }
+
+    async _onDerivedTest(event) {
+        event.preventDefault();
+
+        const id = event.currentTarget.dataset.derivedId;
+        if (id !== "defense" && id !== "willpower") return;
+
+        const label = id === "defense" ? "Defense" : "Willpower";
+        const derived = calculateCharacterDerivedValues(this.actor.system)[id];
+
+        return this._openCharacterTest({
+            source: { type: "derived", id, label },
+            baseActingValue: derived.base,
+            persistentModifier: derived.manualModifier,
+            actingValueTooltip: derived.tooltip,
+            inherentSuits: derived.suits
+        });
+    }
+
+    async _openCharacterTest({
+                                 source,
+                                 baseActingValue,
+                                 persistentModifier,
+                                 actingValueTooltip,
+                                 inherentSuits,
+                                 inherentFlipModifier = 0
+                             }) {
+        const testOptions = await openSkillTestDialog({
+            label: source.label,
+            actingValue: baseActingValue + persistentModifier,
+            actingValueTooltip,
+            inherentFlipModifier
+        });
 
         if (!testOptions) {
             return;
@@ -680,11 +719,7 @@ export class TTBCharacterSheet extends ActorSheetV1 {
             .requestAndOpenActiveConflict({
                 actorUuid: this.actor.uuid,
 
-                source: {
-                    type: "skill",
-                    id: skill.id,
-                    label: skill.name
-                },
+                source,
 
                 actingValue:
                     baseActingValue,
@@ -698,8 +733,7 @@ export class TTBCharacterSheet extends ActorSheetV1 {
                 tn:
                 testOptions.tn,
 
-                inherentSuits:
-                    skill.inherentSuits ?? [],
+                inherentSuits,
 
                 situationalSuits:
                 testOptions.situationalSuits,
@@ -724,6 +758,10 @@ export class TTBCharacterSheet extends ActorSheetV1 {
         super.activateListeners(html);
 
         const root = html[0] ?? html;
+
+        root.querySelectorAll('[data-action="test-derived"]').forEach(button => {
+            button.addEventListener("click", event => this._onDerivedTest(event));
+        });
 
         root
             .querySelectorAll(

@@ -37,36 +37,11 @@ function parseInteger(value, fallback = 0) {
 }
 
 export async function openSkillTestDialog({
-                                              skill,
+                                              label,
                                               actingValue,
+                                              actingValueTooltip,
                                               inherentFlipModifier = 0
                                           }) {
-    const rank = Number(skill.rating ?? 0);
-
-    const aspectId =
-        String(skill.aspect ?? "").toLowerCase();
-
-    const aspectLabel = aspectId
-        ? (
-            aspectId.charAt(0).toUpperCase() +
-            aspectId.slice(1)
-        )
-        : "Aspect";
-
-    const suppliedActingValue =
-        Number(actingValue);
-
-    const resolvedActingValue =
-        Number.isFinite(suppliedActingValue)
-            ? suppliedActingValue
-            : rank;
-
-    /*
-     * Acting Value is already calculated by the
-     * character sheet as Rank + Aspect.
-     */
-    const aspectValue =
-        resolvedActingValue - rank;
 
     const normalizedInherentFlipModifier =
         parseInteger(inherentFlipModifier, 0);
@@ -81,14 +56,14 @@ export async function openSkillTestDialog({
             <div class="ttb-skill-test-summary">
     <div class="ttb-skill-test-title-row">
         <strong class="ttb-skill-test-name">
-            ${escapeHtml(skill.name)}
+            ${escapeHtml(label)}
         </strong>
 
         <span
             class="ttb-skill-test-av"
-            title="Rank ${rank} + ${escapeHtml(aspectLabel)} ${aspectValue}"
+            title="${escapeHtml(actingValueTooltip)}"
         >
-            AV ${resolvedActingValue}
+            AV ${escapeHtml(actingValue)}
         </span>
     </div>
 </div>
@@ -232,7 +207,7 @@ export async function openSkillTestDialog({
 
     return DialogV2.input({
         window: {
-            title: `${skill.name} Test`
+            title: `${label} Test`
         },
 
         position: {

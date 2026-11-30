@@ -184,7 +184,12 @@
                 <div class="ttb-overview-active-values">
                     <div class="ttb-overview-value">
                         <span class="ttb-overview-stat-heading">
-                            <span>Defense</span>
+                            <button type="button" class="ttb-skill-test-button"
+                                    data-action="test-derived" data-derived-id="defense"
+                                    title="Test Defense" {{#unless editable}}disabled{{/unless}}>
+                                <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                                Defense
+                            </button>
 
                             {{#if editable}}
                                 <button
@@ -209,7 +214,12 @@
 
                     <div class="ttb-overview-value">
                         <span class="ttb-overview-stat-heading">
-                            <span>Willpower</span>
+                            <button type="button" class="ttb-skill-test-button"
+                                    data-action="test-derived" data-derived-id="willpower"
+                                    title="Test Willpower" {{#unless editable}}disabled{{/unless}}>
+                                <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                                Willpower
+                            </button>
 
                             {{#if editable}}
                                 <button
@@ -666,7 +676,12 @@
                 <div class="ttb-combat-values">
                     <div class="ttb-combat-value">
                 <span class="ttb-overview-stat-heading">
-                    <span>Defense</span>
+                    <button type="button" class="ttb-skill-test-button"
+                            data-action="test-derived" data-derived-id="defense"
+                            title="Test Defense" {{#unless editable}}disabled{{/unless}}>
+                        <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                        Defense
+                    </button>
 
                     {{#if editable}}
                         <button
@@ -691,7 +706,12 @@
 
                     <div class="ttb-combat-value">
                 <span class="ttb-overview-stat-heading">
-                    <span>Willpower</span>
+                   <button type="button" class="ttb-skill-test-button"
+                           data-action="test-derived" data-derived-id="willpower"
+                           title="Test Willpower" {{#unless editable}}disabled{{/unless}}>
+                        <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                        Willpower
+                    </button>
 
                     {{#if editable}}
                         <button
