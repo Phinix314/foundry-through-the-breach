@@ -143,6 +143,13 @@ async function handleStartRequest(message) {
      */
     if (
         existingConflict?.requestedBy === requester.id &&
+        (
+            (existingConflict.source?.type !== "initiative" &&
+                options.source?.type !== "initiative") ||
+            (existingConflict.source?.type === "initiative" &&
+                options.source?.type === "initiative" &&
+                existingConflict.source.id === options.source.id)
+        ) &&
         [
             "selecting",
             "triggering"

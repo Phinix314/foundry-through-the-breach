@@ -302,6 +302,11 @@ export class TTBActiveConflictSelection
 
         this.conflictId = conflictId;
         this.selectedSelection = defaultSelection;
+
+        this.wasResolved = false;
+        this.finished = new Promise(resolve => {
+            this.finishSelection = resolve;
+        });
     }
 
     async _prepareContext() {
@@ -462,8 +467,13 @@ export class TTBActiveConflictSelection
                         });
                     }
 
+                    this.wasResolved = true;
+
+                    const source = this.presentation.source;
                     ui.notifications.info(
-                        "Conflict resolved."
+                        source.type === "initiative"
+                            ? `${source.label} successfully flipped.`
+                            : "Conflict resolved."
                     );
 
                     await this.close();
@@ -485,7 +495,9 @@ export class TTBActiveConflictSelection
             selectionWindow = null;
         }
 
-        return super.close(options);
+        const closed = await super.close(options);
+        this.finishSelection(this.wasResolved);
+        return closed;
     }
 }
 

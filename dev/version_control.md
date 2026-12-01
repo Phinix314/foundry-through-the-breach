@@ -35,6 +35,7 @@
     - 0.0.8.2.2 Syncing Wound counter from Main Tab / Combat Tab and allowing relative input (for setting negative numbers =-2
     - 0.0.8.2.3 Linked wounds to token and created an hp bar (going to -21).
     - 0.0.8.2.4 Enable Defense and Willpower tests from Main and Combat
+    - 0.0.8.2.5 Use Fate flips for Initiative from the character sheet and combat tracker
 - 0.1.0  first usable table prototype
   
 
@@ -42,9 +43,6 @@
 - improved charackter sheet.
   - Ability to pop out/Improve Talents. 
   - Create/Update Fatedeck from Characktersheet.
-  - Display Defense/Willpower as well as Armor and Wounds in the combat tab. 
-  - Initiative flip
-
 
 # Untracked Ideas
 - Items
@@ -62,6 +60,7 @@
   - Conflict via Commands esp. through the charackter sheet.
 - Indicate that a card has been cheated rather then selected more clearly in the chat window
 - Indicate AV Suits same as TN suits in selecting card dialog as in 0.0.8.1.4
+- delete player decks of deleted charackters
 
 # Refractoring 
 - Replace user-facing “Conflict” terminology with “Challenge Duel” or “Duel”.
@@ -70,11 +69,11 @@
   - Skill Tables!
 
 # Known Issues:
-- delete player decks of deleted charackters
-- Set TN sometimes maintains into the next duel. 
-- Resolve Conflict macro of GM does not clear structured Conflicts.
-- HP bar cant be set to negative from the token 
-- Having more then 4 Players (on 1080) the card docks overflow . 
-- Only GM can resolve ? 
+## Major 
+ - Cancel an unconfirmed structured conflict safely
+## Minor
+   - HP bar cant be set to negative from the token 
+   - Having more then 4 Players (on 1080) the card docks overflow . 
+   - Only GM can resolve ?
 
 # Recomendations:

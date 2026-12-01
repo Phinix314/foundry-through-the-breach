@@ -432,23 +432,43 @@ export async function startActiveConflict(options = {}) {
             conflict
         );
 
+        // Verify that the flipped cards can be presented before reporting success.
+        await getActiveConflictSelectionPresentation();
+
         return foundry.utils.deepClone(conflict);
     } catch (error) {
-        /*
-         * Keep both the conflict lock and any cards already flipped.
-         * The GM can inspect and recover the interrupted conflict.
-         */
-        conflict.phase = "error";
-        conflict.error = error.message;
-        conflict.failedAt = Date.now();
+    if (getActiveConflict()?.id !== conflict.id) throw error;
 
-        await pile.setFlag(
-            SYSTEM_ID,
-            ACTIVE_CONFLICT_FLAG,
-            conflict
+    try {
+        // Don't discard manual cards or cards belonging to another conflict.
+        const cards = [...pile.cards];
+        if (cards.some(card =>
+            card.getFlag(SYSTEM_ID, "conflictId") !== conflict.id
+        )) {
+            throw new Error("The pile contains a card this conflict does not own.");
+        }
+
+        if (cards.length) {
+            await resolveCurrentConflict({
+                chat: false,
+                clearStructuredState: false
+            });
+        }
+
+        if (pile.cards.size) {
+            throw new Error("Some conflict cards could not be discarded.");
+        }
+
+        await clearActiveConflictState({ expectedId: conflict.id });
+    } catch (cleanupError) {
+        console.error("through-the-breach | Conflict cleanup failed", cleanupError);
+        throw new Error(
+            `${error.message} Automatic cleanup could not finish. ` +
+            "Ask the GM to use Resolve Conflict."
         );
+    }
 
-        throw error;
+    throw error;
     }
 }
 
@@ -524,6 +544,27 @@ function sortCardsHighestFirst(cards) {
 
         return a.name.localeCompare(b.name);
     });
+}
+
+function findConflictHand(actor, requesterId) {
+    if (!actor) return null;
+
+    const ownHand = getActorTwistHand(actor);
+    if (ownHand) return { actor, hand: ownHand };
+
+    // An unlinked token can use its underlying character's hand.
+    if (!actor.isToken) return null;
+
+    const character = game.actors.get(actor.token.actorId);
+    const requester = game.users.get(requesterId);
+
+    if (!character || !requester) return null;
+    if (!requester.isGM && !character.testUserPermission(requester, "OWNER")) {
+        return null;
+    }
+
+    const hand = getActorTwistHand(character);
+    return hand ? { actor: character, hand } : null;
 }
 
 export async function getActiveConflictSelectionPresentation() {
@@ -650,18 +691,10 @@ export async function getActiveConflictSelectionPresentation() {
         policy.cheat?.allowed === true &&
         policy.cheat?.source === "actor-hand"
     ) {
-        const hand = getActorTwistHand(actor);
-
-        if (!hand) {
-            throw new Error(
-                `No Twist hand exists for ${actor.name}.`
-            );
-        }
+        const hand = findConflictHand(actor, conflict.requestedBy)?.hand;
 
         const formattedHandCards = sortCardsHighestFirst(
-            hand.cards.map((card) =>
-                formatSelectionCard(card, "hand")
-            )
+            hand?.cards.map(card => formatSelectionCard(card, "hand")) ?? []
         );
 
         for (const card of formattedHandCards) {
@@ -844,10 +877,17 @@ export async function selectActiveConflictCard({
     let confirmedCardId = selectedCard.id;
 
     if (source === "hand") {
+        const actor = await fromUuid(conflict.actorUuid);
+        const match = findConflictHand(actor, conflict.requestedBy);
+
+        if (!match?.hand.cards.has(selectedCard.id)) {
+            throw new Error("The selected card is no longer in this character's hand.");
+        }
+
         const movedCard = await cheatFateCardFromActorHand(
-            conflict.actorUuid,
+            match.actor,
             selectedCard.id,
-            {chat: false}
+            { chat: false }
         );
 
         if (!movedCard) {
@@ -1572,6 +1612,24 @@ export async function resolveActiveConflict({
         throw new Error(
             `Conflict actor could not be found: ${conflict.actorUuid}`
         );
+    }
+
+    if (conflict.source?.type === "initiative") {
+        const encounter = game.combats.active;
+        const entry = encounter?.combatants.find(
+            candidate => candidate.uuid === conflict.source.id
+        );
+
+        if (!entry || entry.actor?.uuid !== conflict.actorUuid) {
+            throw new Error(
+                "The Initiative target is no longer in the active encounter. " +
+                "No tracker value was changed. Ask the GM to clear this conflict."
+            );
+        }
+
+        if (entry.initiative !== result.total) {
+            await encounter.setInitiative(entry.id, result.total);
+        }
     }
 
     let chatMessage = game.messages.find((message) => {

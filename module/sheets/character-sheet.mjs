@@ -658,10 +658,243 @@ export class TTBCharacterSheet extends ActorSheetV1 {
         });
     }
 
+    async flipInitiativeForCombatant(entry) {
+        const encounter = entry?.parent;
+        const token = entry?.token;
+        const actor = token?.actor;
+
+        if (!encounter || encounter.id !== game.combats.active?.id) {
+            ui.notifications.warn("Activate this encounter before flipping Initiative.");
+            return false;
+        }
+
+        if (!token || !actor || token.parent?.id !== canvas.scene?.id) {
+            ui.notifications.warn("Open the combatant’s scene before flipping Initiative.");
+            return false;
+        }
+
+        if (!game.user.isGM && (
+            !actor.isOwner || !entry.visible || token.hidden || token.isSecret
+        )) {
+            ui.notifications.warn("You cannot flip Initiative for this combatant.");
+            return false;
+        }
+
+        const initiative = calculateCharacterDerivedValues(actor.system).initiative;
+
+        const picker = await this._openCharacterTest({
+            actorUuid: actor.uuid,
+            source: {
+                type: "initiative",
+                id: entry.uuid,
+                label: `Initiative: ${token.name}`
+            },
+            baseActingValue: initiative.base,
+            persistentModifier: initiative.manualModifier,
+            actingValueTooltip: initiative.tooltip,
+            inherentSuits: initiative.suits
+        });
+
+        return picker ? Boolean(await picker.finished) : false;
+    }
+
     async _onDerivedTest(event) {
         event.preventDefault();
 
         const id = event.currentTarget.dataset.derivedId;
+        if (id === "initiative") {
+            const combat = game.combats.active;
+
+            if (!combat) {
+                ui.notifications.warn(
+                    "No active encounter. Ask the GM to create or activate one before testing Initiative."
+                );
+                return;
+            }
+
+            const scene = canvas.scene;
+            if (!scene || (combat.scene && combat.scene.id !== scene.id)) {
+                ui.notifications.warn("Open the encounter’s scene to choose Initiative tokens.");
+                return;
+            }
+
+            const tokens = scene.tokens.filter(token =>
+                token.actorId === this.actor.id &&
+                (game.user.isGM || (
+                    token.actor?.isOwner && !token.hidden && !token.isSecret
+                ))
+            );
+
+            const choices = [];
+            for (const token of tokens) {
+                const entries = combat.getCombatantsByToken(token)
+                    .filter(entry => entry.token?.uuid === token.uuid);
+
+                // Don't reveal a hidden tracker entry or offer to add it twice.
+                if (entries.length && !entries.some(entry => entry.visible)) continue;
+
+                const hasInitiative = entries.some(entry => entry.initiative != null);
+                const status = hasInitiative ? "Initiative already set"
+                    : entries.length ? "In encounter" : "Not in encounter";
+
+                choices.push({ token, status, hasInitiative });
+            }
+
+            if (!choices.length) {
+                ui.notifications.warn(`No eligible tokens for ${this.actor.name} on this scene.`);
+                return;
+            }
+
+            let selected = choices;
+
+            // A single fresh token needs no picker. An existing Initiative does:
+            // overwriting it should always be an explicit choice.
+            if (choices.length > 1) {
+                const content = document.createElement("div");
+                const list = document.createElement("fieldset");
+                const legend = document.createElement("legend");
+                legend.textContent = "Which tokens should flip Initiative?";
+                list.append(legend);
+                content.append(list);
+                const addCheckbox = (name, text) => {
+                    const row = document.createElement("label");
+                    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:4px";
+
+                    const box = document.createElement("input");
+                    box.type = "checkbox";
+                    box.name = name;
+                    row.append(box, text);
+                    list.append(row);
+                    return box;
+                };
+
+                const selectAllRow = addCheckbox("selectAllTokens", "Select all").parentElement;
+                selectAllRow.style.paddingBottom = "8px";
+                selectAllRow.style.marginBottom = "4px";
+                selectAllRow.style.borderBottom = "1px solid currentColor";
+
+                for (const { token, status, hasInitiative } of choices) {
+                    const box = addCheckbox("initiativeToken", `${token.name} — ${status}`);
+                    box.value = token.id;
+                    box.defaultChecked = !hasInitiative && token.uuid === this.actor.token?.uuid;
+                }
+
+                const ids = await foundry.applications.api.DialogV2.wait({
+                    window: { title: "Choose Initiative Tokens" },
+                    content,
+                    rejectClose: false,
+
+                    render: (_event, dialog) => {
+                        const root = dialog.element;
+                        const all = root.querySelector('[name="selectAllTokens"]');
+                        const boxes = [...root.querySelectorAll('[name="initiativeToken"]')];
+                        const confirm = root.querySelector('button[data-action="selected"]');
+
+                        const sync = () => {
+                            const count = boxes.filter(box => box.checked).length;
+                            all.checked = count === boxes.length;
+                            all.indeterminate = count > 0 && count < boxes.length;
+                            if (confirm) confirm.disabled = count === 0;
+                        };
+
+                        all.onchange = () => {
+                            for (const box of boxes) box.checked = all.checked;
+                            sync();
+                        };
+
+                        for (const box of boxes) box.onchange = sync;
+                        sync();
+                    },
+
+                    buttons: [
+                        {
+                            action: "selected",
+                            label: "Use selected",
+                            default: true,
+                            callback: (_event, button) => Array.from(
+                                button.form.querySelectorAll('[name="initiativeToken"]:checked'),
+                                box => box.value
+                            )
+                        },
+                        {
+                            action: "cancel",
+                            label: "Cancel",
+                            callback: () => null
+                        }
+                    ]
+                });
+
+                if (!Array.isArray(ids)) return; // Closed without confirming.
+                selected = choices.filter(({ token }) => ids.includes(token.id));
+                if (!selected.length) {
+                    ui.notifications.warn("No tokens selected. Initiative was not changed.");
+                    return;
+                }
+            }
+
+            // The encounter may have changed while the picker was open.
+            const encounter = game.combats.active;
+            if (!encounter || encounter.id !== combat.id || canvas.scene?.id !== scene.id) {
+                ui.notifications.warn("The encounter or scene changed. Open Initiative again.");
+                return;
+            }
+
+            const isInEncounter = token =>
+                encounter.getCombatantsByToken(token).some(
+                    entry => entry.token?.uuid === token.uuid
+                );
+
+            const missing = [];
+
+            for (const choice of selected) {
+                const token = scene.tokens.get(choice.token.id);
+
+                if (!token || token.actorId !== this.actor.id ||
+                    (!game.user.isGM && (!token.actor?.isOwner || token.hidden || token.isSecret))) {
+                    ui.notifications.warn("A selected token is no longer available. Open Initiative again.");
+                    return;
+                }
+
+                if (!isInEncounter(token)) missing.push(token);
+            }
+
+            try {
+                if (missing.length) {
+                    await CONFIG.Token.documentClass.createCombatants(missing, {
+                        combat: encounter
+                    });
+                }
+
+                for (const { token: choice } of selected) {
+                    if (game.combats.active?.id !== encounter.id) {
+                        ui.notifications.warn("The active encounter changed. Initiative stopped.");
+                        return;
+                    }
+
+                    const token = scene.tokens.get(choice.id);
+                    const actor = token?.actor;
+                    const entries = token
+                        ? encounter.getCombatantsByToken(token).filter(
+                            entry => entry.token?.uuid === token.uuid
+                        )
+                        : [];
+
+                    if (!actor || entries.length !== 1) {
+                        ui.notifications.warn(
+                            `Could not identify one tracker entry for ${choice.name}. Initiative stopped.`
+                        );
+                        return;
+                    }
+
+                    if (!(await this.flipInitiativeForCombatant(entries[0]))) return;
+                }
+            } catch (error) {
+                console.error("through-the-breach | Initiative failed", error);
+                ui.notifications.error(error.message);
+            }
+            return;
+        }
+
         if (id !== "defense" && id !== "willpower") return;
 
         const label = id === "defense" ? "Defense" : "Willpower";
@@ -677,6 +910,7 @@ export class TTBCharacterSheet extends ActorSheetV1 {
     }
 
     async _openCharacterTest({
+                                 actorUuid = this.actor.uuid,
                                  source,
                                  baseActingValue,
                                  persistentModifier,
@@ -715,9 +949,9 @@ export class TTBCharacterSheet extends ActorSheetV1 {
                     .allowCheatingOnNegativeFlip === true
             );
 
-        await game.throughTheBreach
+        return game.throughTheBreach
             .requestAndOpenActiveConflict({
-                actorUuid: this.actor.uuid,
+                actorUuid,
 
                 source,
 

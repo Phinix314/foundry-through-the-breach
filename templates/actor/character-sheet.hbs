@@ -244,7 +244,12 @@
 
                     <div class="ttb-overview-value">
                         <span class="ttb-overview-stat-heading">
-                            <span>Initiative</span>
+                            <button type="button" class="ttb-skill-test-button"
+                                    data-action="test-derived" data-derived-id="initiative"
+                                    title="Test Initiative" {{#unless editable}}disabled{{/unless}}>
+                                <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                                Initiative
+                            </button>
 
                             {{#if editable}}
                                 <button
@@ -736,7 +741,12 @@
 
                     <div class="ttb-combat-value">
                 <span class="ttb-overview-stat-heading">
-                    <span>Initiative</span>
+                    <button type="button" class="ttb-skill-test-button"
+                            data-action="test-derived" data-derived-id="initiative"
+                            title="Test Initiative" {{#unless editable}}disabled{{/unless}}>
+                        <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                        Initiative
+                    </button>
 
                     {{#if editable}}
                         <button

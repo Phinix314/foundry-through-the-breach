@@ -163,6 +163,43 @@ Hooks.once("init", () => {
     CONFIG.Actor.dataModels.character =
         TTBCharacterData;
 
+    CONFIG.ui.combat = class TTBCombatTracker extends CONFIG.ui.combat {
+        _getEntryContextOptions() {
+            const options = super._getEntryContextOptions();
+            const reroll = options.find(
+                option => option.label === "COMBATANT.ACTIONS.Reroll"
+            );
+
+            if (reroll) {
+                reroll.onClick = (_event, row) => {
+                    const combatant = this.viewed?.combatants.get(row.dataset.combatantId);
+                    if (combatant) return this._onRollInitiative(combatant);
+                };
+            }
+
+            return options;
+        }
+
+        async _onRollInitiative(combatant) {
+            const sheet = combatant.actor?.sheet;
+
+            if (typeof sheet?.flipInitiativeForCombatant !== "function") {
+                ui.notifications.warn("This combatant does not support Initiative flips yet.");
+                return this.viewed;
+            }
+
+            try {
+                await sheet.flipInitiativeForCombatant(combatant);
+            } catch (error) {
+                console.error("through-the-breach | Tracker Initiative failed", error);
+                ui.notifications.error(error.message);
+            }
+
+            return this.viewed;
+        }
+    };
+
+
     Actors.registerSheet(SYSTEM_ID, TTBCharacterSheet, {
         types: ["character"],
         makeDefault: true
@@ -310,6 +347,7 @@ Hooks.on("preCreateActor", (actor) => {
     }
 
     actor.updateSource({
+        "prototypeToken.displayName": CONST.TOKEN_DISPLAY_MODES.ALWAYS,
         "prototypeToken.bar1.attribute":
             "wounds",
 
