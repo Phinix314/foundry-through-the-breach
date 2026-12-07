@@ -492,11 +492,11 @@
 
                                 <table class="ttb-table ttb-skill-table">
                                     <colgroup>
-                                        <col class="ttb-skill-name-column" />
-                                        <col class="ttb-skill-rank-column" />
-                                        <col class="ttb-skill-aspect-column" />
-                                        <col class="ttb-skill-misc-column" />
-                                        <col class="ttb-skill-av-column" />
+                                        <col class="ttb-skill-name-column"/>
+                                        <col class="ttb-skill-rank-column"/>
+                                        <col class="ttb-skill-aspect-column"/>
+                                        <col class="ttb-skill-misc-column"/>
+                                        <col class="ttb-skill-av-column"/>
                                     </colgroup>
 
                                     <thead>
@@ -849,95 +849,205 @@
                 <div class="ttb-box attack-block">
                     <h2>Attack</h2>
 
-                    <div class="ttb-grid four compact">
-                        <label>
-                            Name
+                    <div class="ttb-attack-header">
+                        <button
+                                type="button"
+                                class="ttb-skill-test-button"
+                                data-action="test-skill"
+                                data-skill-id="{{row.data.skillId}}"
+                                data-attack-name="{{row.data.name}}"
+                                data-attack-index="{{row.index}}"
+                                {{#unless row.data.skillId}}disabled{{/unless}}
+                        >
+                            <span class="ttb-skill-test-icon" aria-hidden="true"></span>
+                            {{#if row.data.name}}{{row.data.name}}{{else}}Attack{{/if}}
+                        </button>
 
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.name"
-                                    value="{{row.data.name}}"
-                            />
-                        </label>
+                        <span>AV {{row.linkedAV}}</span>
+                        {{#if row.data.range}}
+                            <span>
+                                Range
+                                {{#if (eq row.data.attackType "melee")}}
+                                    <svg width="1em" height="1em" viewBox="0 0 16 16"
+                                        fill="currentColor" role="img" aria-label="Melee">
+                                        <title>Melee</title>
+                                        <path d="M5 1 Q5 8 1 13 Q7 9 7 3 Z
+                                                 M9 1 Q9 9 4 15 Q11 10 11 3 Z
+                                                 M13 2 Q13 9 9 14 Q15 10 15 4 Z"/>
+                                    </svg>
+                                {{else if (eq row.data.attackType "projectile")}}
+                                    <svg width="1em" height="1em" viewBox="0 0 16 16"
+                                        fill="currentColor" role="img" aria-label="Projectile">
+                                        <title>Projectile</title>
+                                        <path d="M1 3 H15 V6 H9 L8 9 H6 L5 13 H2 L4 7 H1 Z
+                                                 M6.5 6 L6 8 H7.3 L8 6 Z" fill-rule="evenodd"/>
+                                    </svg>
+                                {{/if}}
+                                {{row.data.range}}
+                            </span>
+                        {{/if}}
+                        {{#if row.damageLabel}}
+                            <span>Damage {{row.damageLabel}}</span>
+                        {{/if}}
 
-                        <label>
-                            AV
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.av"
-                                    value="{{row.data.av}}"
-                            />
-                        </label>
-
-                        <label>
-                            Range
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.range"
-                                    value="{{row.data.range}}"
-                            />
-                        </label>
-
-                        <label>
-                            Damage
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.damage"
-                                    value="{{row.data.damage}}"
-                            />
-                        </label>
-
-                        <label>
-                            Special
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.special"
-                                    value="{{row.data.special}}"
-                            />
-                        </label>
-
-                        <label>
-                            Capacity
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.capacity"
-                                    value="{{row.data.capacity}}"
-                            />
-                        </label>
-
-                        <label>
-                            Reload
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.reload"
-                                    value="{{row.data.reload}}"
-                            />
-                        </label>
-
-                        <label>
-                            TN
-
-                            <input
-                                    type="text"
-                                    name="system.attacks.{{row.index}}.tn"
-                                    value="{{row.data.tn}}"
-                            />
-                        </label>
+                        <button
+                                type="button"
+                                class="ttb-skill-customize-button"
+                                data-attack-settings="{{row.index}}"
+                                aria-label="Edit attack settings"
+                                aria-haspopup="dialog"
+                                title="Edit attack settings"
+                        >
+                            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                        </button>
                     </div>
 
-                    <label>
-                        Triggers
+                    <template data-attack-editor>
+                        <div class="ttb-grid four compact">
+                            <label>
+                                Name
 
-                        <textarea
-                                name="system.attacks.{{row.index}}.triggers"
-                        >{{row.data.triggers}}</textarea>
-                    </label>
+                                <input
+                                        type="text"
+                                        name="system.attacks.{{row.index}}.name"
+                                        value="{{row.data.name}}"
+                                />
+                            </label>
+
+                            <label>
+                                Skill
+                                <select name="system.attacks.{{row.index}}.skillId">
+                                    <option value="">— No skill —</option>
+                                    {{#each row.skillOptions as |option|}}
+                                        <option value="{{option.id}}" {{#if option.selected}}selected{{/if}}>
+                                            {{option.name}}
+                                        </option>
+                                    {{/each}}
+                                </select>
+                            </label>
+
+                            <label>
+                                AV
+                                <output>{{row.linkedAV}}</output>
+                            </label>
+
+                            <label>
+                                Attack type
+                                <select name="system.attacks.{{row.index}}.attackType">
+                                    <option value="unmarked">Unmarked</option>
+                                    <option value="melee" {{#if (eq row.data.attackType "melee")}}selected{{/if}}>T
+                                        Melee
+                                    </option>
+                                    <option value="projectile" {{#if (eq row.data.attackType "projectile")}}selected{{/if}}>
+                                        Projectile
+                                    </option>
+                                </select>
+                         there doe   </label>
+
+                            <label>
+                                Range
+
+                                <input
+                                        type="text"
+                                        name="system.attacks.{{row.index}}.range"
+                                        value="{{row.data.range}}"
+                                />
+                            </label>
+
+                            <fieldset style="grid-column: 1 / -1;">
+                                <legend>Damage track</legend>
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                                    {{#each row.damageTiers as |tier|}}
+                                        <label>
+                                            {{tier.label}}
+                                            <input type="number" min="0" step="1" placeholder="—"
+                                                   name="system.attacks.{{row.index}}.damageTrack.{{tier.key}}"
+                                                   value="{{tier.value}}">
+                                        </label>
+                                    {{/each}}
+                                </div>
+                            </fieldset>
+
+                            <label>
+                                Special
+
+                                <input
+                                        type="text"
+                                        name="system.attacks.{{row.index}}.special"
+                                        value="{{row.data.special}}"
+                                />
+                            </label>
+
+                            <label>
+                                Capacity
+
+                                <input
+                                        type="text"
+                                        name="system.attacks.{{row.index}}.capacity"
+                                        value="{{row.data.capacity}}"
+                                />
+                            </label>
+
+                            <label>
+                                Reload
+
+                                <input
+                                        type="text"
+                                        name="system.attacks.{{row.index}}.reload"
+                                        value="{{row.data.reload}}"
+                                />
+                            </label>
+
+                            <div class="ttb-attack-resist">
+                                <label>
+                                    Resist
+                                    <select name="system.attacks.{{row.index}}.resist">
+                                        <option value="defense"
+                                                {{#if (eq row.data.resist "defense")}}selected{{/if}}>
+                                            Defense
+                                        </option>
+                                        <option value="willpower"
+                                                {{#if (eq row.data.resist "willpower")}}selected{{/if}}>
+                                            Willpower
+                                        </option>
+                                        <option value="other"
+                                            {{#if row.data.resist}}
+                                                {{#unless (eq row.data.resist "defense")}}
+                                                    {{#unless (eq row.data.resist "willpower")}}selected{{/unless}}
+                                                {{/unless}}
+                                            {{/if}}>
+                                            Other…
+                                        </option>
+                                    </select>
+                                </label>
+
+                                <label class="ttb-attack-resist-custom">
+                                    Custom resist
+                                    <input type="text"
+                                           name="customResist"
+                                           placeholder="e.g. Athletics"
+                                           value="{{#unless (eq row.data.resist "defense")}}{{#unless (eq row.data.resist "willpower")}}{{row.data.resist}}{{/unless}}{{/unless}}">
+                                </label>
+                            </div>
+                        </div>
+
+                        <section>
+                            <h3 data-inherited-trigger-heading>From linked skill</h3>
+                            <div data-inherited-trigger-list></div>
+                        </section>
+
+                        <section class="ttb-skill-customization-triggers" data-attack-trigger-editor>
+                            <div class="ttb-skill-trigger-section-heading">
+                                <strong>This attack</strong>
+                                <button type="button" data-action="add-trigger">
+                                    <i class="fas fa-plus" aria-hidden="true"></i>
+                                    Add Trigger
+                                </button>
+                            </div>
+
+                            <div data-trigger-list></div>
+                        </section>
+                    </template>
                 </div>
             {{/each}}
         </div>

@@ -89,19 +89,12 @@ function normalizeConflictTrigger(trigger = {}) {
     };
 }
 
-async function getSourceTriggers(
-    actorUuid,
-    source
-) {
-    if (
-        source?.type !== "skill" ||
-        !source.id
-    ) {
+async function getSourceTriggers(actorUuid, source) {
+    if (!["skill", "attack"].includes(source?.type)) {
         return [];
     }
 
-    const actor =
-        await fromUuid(actorUuid);
+    const actor = await fromUuid(actorUuid);
 
     if (!actor) {
         throw new Error(
@@ -109,28 +102,55 @@ async function getSourceTriggers(
         );
     }
 
-    const skill =
-        Array.from(
-            actor.system.skills ?? []
-        ).find(candidate =>
-            candidate.id === source.id
-        );
+    let attack = null;
+    let skillId = source.id;
+
+    if (source.type === "attack") {
+        const rawIndex = String(source.id ?? "");
+        const index = Number(rawIndex);
+
+        if (
+            !/^\d+$/.test(rawIndex) ||
+            !Number.isSafeInteger(index) ||
+            !actor.system.attacks?.[index]
+        ) {
+            throw new Error("The conflict attack could not be found.");
+        }
+
+        attack = actor.system.attacks[index];
+        skillId = attack.skillId;
+    }
+
+    const skill = Array.from(actor.system.skills ?? [])
+        .find(candidate => candidate.id === skillId);
 
     if (!skill) {
         throw new Error(
-            `Conflict skill could not be found: ${source.id}`
+            `Conflict skill could not be found: ${skillId}`
         );
     }
 
-    return Array.from(skill.triggers ?? [])
-        .map(trigger =>
-            normalizeConflictTrigger(trigger)
-        )
-        .filter(trigger =>
-            trigger.id &&
-            trigger.name &&
-            trigger.requiredSuits.length > 0
-        );
+    const prepareTriggers = (triggers, prefix = "") =>
+        Array.from(triggers ?? [])
+            .map(trigger => normalizeConflictTrigger(trigger))
+            .filter(trigger =>
+                trigger.id &&
+                trigger.name &&
+                trigger.requiredSuits.length > 0
+            )
+            .map(trigger => ({
+                ...trigger,
+                id: `${prefix}${trigger.id}`
+            }));
+
+    if (!attack) {
+        return prepareTriggers(skill.triggers);
+    }
+
+    return [
+        ...prepareTriggers(skill.triggers, "skill:"),
+        ...prepareTriggers(attack.triggers, "attack:")
+    ];
 }
 
 function getAvailableConflictTriggers(

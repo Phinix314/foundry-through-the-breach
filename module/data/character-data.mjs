@@ -46,17 +46,42 @@ function skillRow(definition) {
     };
 }
 
+function damageTierField() {
+    return new NumberField({
+        required: true,
+        nullable: true,
+        integer: true,
+        min: 0,
+        initial: null
+    });
+}
+
+function triggerListField() {
+    return new ArrayField(
+        new SchemaField({
+            id: textField(),
+            name: textField(),
+            requiredSuits: new ArrayField(textField(), { initial: () => [] }),
+            description: textField()
+        }),
+        { initial: () => [] }
+    );
+}
+
+
 function attackRow() {
     return {
         name: "",
+        skillId: "",
+        attackType: "unmarked",
         av: "",
         range: "",
-        damage: "",
+        damageTrack: { weak: null, moderate: null, severe: null },
         special: "",
         capacity: "",
         reload: "",
-        tn: "",
-        triggers: ""
+        resist: "defense",
+        triggers: []
     };
 }
 
@@ -452,14 +477,25 @@ export class TTBCharacterData extends foundry.abstract.TypeDataModel {
             attacks: new ArrayField(
                 new SchemaField({
                     name: textField(),
+                    skillId: textField(),
+                    attackType: new StringField({
+                        required: true,
+                        nullable: false,
+                        choices: ["unmarked", "melee", "projectile"],
+                        initial: "unmarked"
+                    }),
                     av: textField(),
                     range: textField(),
-                    damage: textField(),
+                    damageTrack: new SchemaField({
+                        weak: damageTierField(),
+                        moderate: damageTierField(),
+                        severe: damageTierField()
+                    }),
                     special: textField(),
                     capacity: textField(),
                     reload: textField(),
-                    tn: textField(),
-                    triggers: textField()
+                    resist: textField("defense"),
+                    triggers: triggerListField()
                 }),
                 {
                     initial: () => makeRows(2, attackRow)

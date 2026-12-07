@@ -11,13 +11,15 @@ import {
 } from "../ui/skill-test-dialog.mjs";
 
 import {
-    openSkillCustomizationDialog
-} from "../ui/skill-customization-dialog.mjs";
-
-import {
     openOverviewModifierDialog,
     openAddCharacteristicDialog
 } from "../ui/overview-customization-dialog.mjs";
+
+import {
+    openSkillCustomizationDialog,
+    renderSkillTriggerList,
+    bindTriggerEditor
+} from "../ui/skill-customization-dialog.mjs";
 
 const SYSTEM_ID = "through-the-breach";
 
@@ -53,6 +55,12 @@ const SKILL_COLUMN_LAYOUT = [
             "rangedCombat"
         ]
     }
+];
+
+const DAMAGE_TIERS = [
+    { key: "weak", label: "Weak" },
+    { key: "moderate", label: "Moderate" },
+    { key: "severe", label: "Severe" }
 ];
 
 function prepareCharacteristics(characteristics) {
@@ -243,7 +251,31 @@ export class TTBCharacterSheet extends ActorSheetV1 {
             buildSkillColumns(skillGroups);
 
         context.rows = {
-            attacks: rowData(system.attacks, 2, {}),
+            attacks: rowData(system.attacks, 2, {}).map(row => {
+                const linkedSkill = skillRows.find(
+                    skill => skill.data.id === row.data.skillId
+                );
+
+                const damageTiers = DAMAGE_TIERS.map(({ key, label }) => ({
+                    key,
+                    label,
+                    value: row.data.damageTrack?.[key] ?? null
+                }));
+
+                return {
+                    ...row,
+                    damageTiers,
+                    damageLabel: damageTiers.some(tier => tier.value !== null)
+                        ? damageTiers.map(tier => tier.value ?? "—").join("/")
+                        : "",
+                    linkedAV: linkedSkill?.data.av ?? "—",
+                    skillOptions: skillRows.map(({ data }) => ({
+                        id: data.id,
+                        name: data.name,
+                        selected: data.id === row.data.skillId
+                    }))
+                };
+            }),
             skills: skillRows,
             talents: rowData(system.talents, 20, {}),
             equipment: rowData(system.equipment, 12, {}),
@@ -603,8 +635,21 @@ export class TTBCharacterSheet extends ActorSheetV1 {
     async _onSkillTest(event) {
         event.preventDefault();
 
-        const skillId =
-            event.currentTarget.dataset.skillId;
+        const attackIndex = event.currentTarget.dataset.attackIndex;
+        const isAttack = attackIndex !== undefined;
+
+        const attack = isAttack
+            ? this.actor.system.attacks[Number(attackIndex)]
+            : null;
+
+        if (isAttack && !attack) {
+            ui.notifications.error("The selected attack could not be found.");
+            return;
+        }
+
+        const skillId = isAttack
+            ? attack.skillId
+            : event.currentTarget.dataset.skillId;
 
         const skill =
             this.actor.system.skills.find(
@@ -647,7 +692,13 @@ export class TTBCharacterSheet extends ActorSheetV1 {
         const aspectLabel = ASPECT_LABELS[skill.aspect] ?? skill.aspect;
 
         return this._openCharacterTest({
-            source: { type: "skill", id: skill.id, label: skill.name },
+            source: {
+                type: isAttack ? "attack" : "skill",
+                id: isAttack ? String(attackIndex) : skill.id,
+                label: isAttack
+                    ? attack.name?.trim() || skill.name
+                    : skill.name
+            },
             baseActingValue,
             persistentModifier,
             actingValueTooltip:
@@ -993,6 +1044,23 @@ export class TTBCharacterSheet extends ActorSheetV1 {
 
         const root = html[0] ?? html;
 
+        for (const gear of root.querySelectorAll("[data-attack-settings]")) {
+            gear.addEventListener("click", async () => {
+                if (!this.isEditable) return;
+
+                const index = Number(gear.dataset.attackSettings);
+                const template = gear.closest(".attack-block")
+                    .querySelector("template[data-attack-editor]");
+
+                try {
+                    await this._editAttack(index, template);
+                } catch (error) {
+                    console.error("through-the-breach | Attack edit failed", error);
+                    ui.notifications.error(error.message);
+                }
+            });
+        }
+
         root.querySelectorAll('[data-action="test-derived"]').forEach(button => {
             button.addEventListener("click", event => this._onDerivedTest(event));
         });
@@ -1233,6 +1301,139 @@ export class TTBCharacterSheet extends ActorSheetV1 {
 
                 applyCategoryFilter(category);
             });
+    }
+
+    async _editAttack(index, template) {
+        const original = this.actor.toObject().system.attacks[index];
+        if (!original || !template) return;
+
+        const originalTriggers = Array.isArray(original.triggers) ? original.triggers : [];
+        const attackTriggers = foundry.utils.deepClone(originalTriggers);
+
+        const content = document.createElement("div");
+        const fieldsContainer = document.createElement("div");
+
+        fieldsContainer.className = "ttb-attack-dialog";
+        fieldsContainer.append(template.content.cloneNode(true));
+        content.append(fieldsContainer);
+
+        const values = await foundry.applications.api.DialogV2.wait({
+            window: { title: "Edit Attack" },
+            position: { width: 480 },
+            content,
+            modal: true,
+            rejectClose: false,
+            render: (_event, dialog) => {
+                const root = dialog.element;
+                bindTriggerEditor(
+                    root.querySelector("[data-attack-trigger-editor]"),
+                    attackTriggers
+                );
+
+                const picker = root.querySelector(`select[name="system.attacks.${index}.skillId"]`);
+                const heading = root.querySelector("[data-inherited-trigger-heading]");
+                const list = root.querySelector("[data-inherited-trigger-list]");
+
+                const refresh = () => {
+                    const skill = this.actor.system.skills.find(s => s.id === picker.value);
+
+                    heading.textContent = skill ? `From ${skill.name}` : "From linked skill";
+
+                    if (!skill) {
+                        list.textContent = "Select a skill to see its triggers.";
+                    } else if (!skill.triggers?.length) {
+                        list.textContent = `${skill.name} has no triggers.`;
+                    } else {
+                        list.innerHTML = renderSkillTriggerList(skill.triggers, { editable: false });
+                    }
+                };
+
+                picker.onchange = refresh;
+                refresh();
+            },
+            buttons: [
+                {
+                    action: "save",
+                    label: "Save",
+                    default: true,
+                    callback: (_event, button) => new FormData(button.form)
+                },
+                {
+                    action: "cancel",
+                    label: "Cancel",
+                    callback: () => null
+                }
+            ]
+        });
+
+        if (!(values instanceof FormData)) return;
+
+        const resistKey = `system.attacks.${index}.resist`;
+
+        if (values.get(resistKey) === "other") {
+            const customResist = String(values.get("customResist") ?? "").trim();
+
+            if (!customResist) {
+                ui.notifications.warn("No changes saved: enter a custom resist.");
+                return;
+            }
+
+            values.set(resistKey, customResist);
+        }
+
+        const changes = {};
+        const fields = [
+            "name", "skillId", "attackType", "range", "special",
+            "capacity", "reload", "resist"
+        ];
+
+        for (const field of fields) {
+            const value = values.get(`system.attacks.${index}.${field}`);
+            if (typeof value === "string" && value !== (original[field] ?? "")) {
+                changes[field] = value;
+            }
+        }
+
+        const damageTrack = {};
+
+        for (const { key, label } of DAMAGE_TIERS) {
+            const raw = values.get(`system.attacks.${index}.damageTrack.${key}`);
+            if (typeof raw !== "string") {
+                ui.notifications.error(`Missing ${label} damage field. No changes saved.`);
+                return;
+            }
+
+            const value = raw.trim() === "" ? null : Number(raw);
+
+            if (value !== null && (!Number.isSafeInteger(value) || value < 0)) {
+                ui.notifications.warn(`${label} damage must be a non-negative whole number.`);
+                return;
+            }
+
+            damageTrack[key] = value;
+        }
+
+        if (DAMAGE_TIERS.some(({ key }) =>
+            damageTrack[key] !== (original.damageTrack?.[key] ?? null)
+        )) {
+            changes.damageTrack = damageTrack;
+        }
+
+        if (JSON.stringify(attackTriggers) !== JSON.stringify(originalTriggers)) {
+            changes.triggers = attackTriggers;
+        }
+
+        if (!Object.keys(changes).length) return;
+
+        const attacks = this.actor.toObject().system.attacks;
+        if (!attacks[index]) return;
+
+        Object.assign(attacks[index], changes);
+        console.log("TTB | triggers sent:", JSON.stringify(attacks[index].triggers));
+        await this.actor.update({ "system.attacks": attacks });
+        console.log("TTB | triggers stored:", JSON.stringify(
+            this.actor.toObject().system.attacks[index]?.triggers
+        ));
     }
 
     setPosition(position = {}) {

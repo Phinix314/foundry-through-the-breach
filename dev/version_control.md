@@ -36,6 +36,9 @@
     - 0.0.8.2.3 Linked wounds to token and created an hp bar (going to -21).
     - 0.0.8.2.4 Enable Defense and Willpower tests from Main and Combat
     - 0.0.8.2.5 Use Fate flips for Initiative from the character sheet and combat tracker
+  - 0.0.8.3 Usable attacks from the Combat tab
+    - 0.0.8.3.1 Introduced an Edit Attack Dialog, also connected Skills (including Triggers) to Attacks and a Damage Track.
+    - 0.0.8.3.* Start each new character with one attack row,let the player add or remove rows individually.
 - 0.1.0  first usable table prototype
   
 

@@ -366,6 +366,7 @@ async function openSkillTriggerDialog({
 
 function renderTriggerSuitIcons(requiredSuits) {
     return requiredSuits
+        .filter(suit => Object.hasOwn(SUITS, suit))
         .map(suit => `
             <span
                 class="
@@ -379,7 +380,7 @@ function renderTriggerSuitIcons(requiredSuits) {
         .join("");
 }
 
-function renderSkillTriggerList(triggers) {
+export function renderSkillTriggerList(triggers, { editable = true } = {}) {
     if (triggers.length === 0) {
         return `
             <p class="ttb-skill-trigger-empty">
@@ -417,7 +418,7 @@ function renderSkillTriggerList(triggers) {
                         </div>
                     </div>
 
-                    <div class="ttb-skill-trigger-actions">
+                    ${editable ? `<div class="ttb-skill-trigger-actions">
                         <button
                             type="button"
                             data-edit-trigger="${index}"
@@ -433,12 +434,57 @@ function renderSkillTriggerList(triggers) {
                             <i class="fas fa-trash"></i>
                             Remove
                         </button>
-                    </div>
+                      </div>` : ""}
                 </article>
             `;
         })
         .join("");
 }
+
+export function bindTriggerEditor(root, triggers) {
+    const list = root?.querySelector("[data-trigger-list]");
+    const addButton = root?.querySelector('[data-action="add-trigger"]');
+
+    if (!list || !addButton) {
+        throw new Error("Trigger editor is missing its list or Add Trigger button.");
+    }
+
+    const updateTriggerList = () => {
+        list.innerHTML = renderSkillTriggerList(triggers);
+    };
+
+    addButton.onclick = async () => {
+        const trigger = await openSkillTriggerDialog();
+        if (!trigger) return;
+
+        triggers.push(trigger);
+        updateTriggerList();
+    };
+
+    list.onclick = async (event) => {
+        const button = event.target.closest("[data-edit-trigger], [data-remove-trigger]");
+        if (!button) return;
+
+        const editing = button.hasAttribute("data-edit-trigger");
+        const index = Number(
+            editing ? button.dataset.editTrigger : button.dataset.removeTrigger
+        );
+        if (!Number.isInteger(index) || !triggers[index]) return;
+
+        if (editing) {
+            const edited = await openSkillTriggerDialog({ trigger: triggers[index] });
+            if (!edited) return;
+            triggers[index] = edited;
+        } else {
+            triggers.splice(index, 1);
+        }
+
+        updateTriggerList();
+    };
+
+    updateTriggerList();
+}
+
 
 export async function openSkillCustomizationDialog({
                                                        skill
@@ -591,90 +637,7 @@ export async function openSkillCustomizationDialog({
                     "[data-flip-display]"
                 );
 
-            const triggerList =
-                root.querySelector(
-                    "[data-trigger-list]"
-                );
-
-            const updateTriggerList = () => {
-                if (!triggerList) return;
-
-                triggerList.innerHTML =
-                    renderSkillTriggerList(
-                        triggers
-                    );
-            };
-
-            root
-                .querySelector(
-                    '[data-action="add-trigger"]'
-                )
-                ?.addEventListener(
-                    "click",
-                    async () => {
-                        const trigger =
-                            await openSkillTriggerDialog();
-
-                        if (!trigger) return;
-
-                        triggers.push(trigger);
-                        updateTriggerList();
-                    }
-                );
-
-            triggerList?.addEventListener(
-                "click",
-                async (event) => {
-                    const editButton =
-                        event.target.closest(
-                            "[data-edit-trigger]"
-                        );
-
-                    if (editButton) {
-                        const index =
-                            parseInteger(
-                                editButton.dataset
-                                    .editTrigger,
-                                -1
-                            );
-
-                        if (!triggers[index]) return;
-
-                        const editedTrigger =
-                            await openSkillTriggerDialog({
-                                trigger:
-                                    triggers[index]
-                            });
-
-                        if (!editedTrigger) return;
-
-                        triggers[index] =
-                            editedTrigger;
-
-                        updateTriggerList();
-                        return;
-                    }
-
-                    const removeButton =
-                        event.target.closest(
-                            "[data-remove-trigger]"
-                        );
-
-                    if (!removeButton) return;
-
-                    const index =
-                        parseInteger(
-                            removeButton.dataset
-                                .removeTrigger,
-                            -1
-                        );
-
-                    if (!triggers[index]) return;
-
-                    triggers.splice(index, 1);
-                    updateTriggerList();
-                }
-            );
+            bindTriggerEditor(root, triggers);
 
             const updateFlipDisplay = () => {
                 const value =

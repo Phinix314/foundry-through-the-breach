@@ -1037,3 +1037,29 @@ input[name="triggerName"] {
     margin: 0;
     padding: 0;
 }
+
+.ttb-attack-dialog .ttb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.ttb-attack-dialog label {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ttb-attack-dialog > label {
+    margin-top: 8px;
+}
+
+.ttb-attack-resist > .ttb-attack-resist-custom {
+    display: none;
+}
+
+.ttb-attack-resist:has(option[value="other"]:checked) > .ttb-attack-resist-custom {
+    display: grid;
+    gap: 4px;
+    margin-top: 6px;
+}
