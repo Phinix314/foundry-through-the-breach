@@ -69,7 +69,7 @@ function triggerListField() {
 }
 
 
-function attackRow() {
+export function attackRow() {
     return {
         name: "",
         skillId: "",
@@ -498,7 +498,7 @@ export class TTBCharacterData extends foundry.abstract.TypeDataModel {
                     triggers: triggerListField()
                 }),
                 {
-                    initial: () => makeRows(2, attackRow)
+                    initial: () => [attackRow()]
                 }
             ),
 

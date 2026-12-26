@@ -1148,3 +1148,198 @@ input[name="triggerName"] {
     color: var(--color-text-hyperlink);
     text-shadow: none;
 }
+
+/* ----------------------------------------- */
+/* Attack Management                         */
+/* ----------------------------------------- */
+
+.ttb-character-sheet .ttb-attack-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px;
+}
+
+/* Individual attack cards */
+
+.ttb-character-sheet .ttb-attack-card {
+    padding: 8px 11px;
+    border: 1px solid #785d40;
+    background: rgb(255 249 228 / 48%);
+    overflow-wrap: anywhere;
+}
+
+.ttb-character-sheet .ttb-attack-card
++ .ttb-attack-card {
+    margin-top: 8px;
+}
+
+/* Attack name and management buttons */
+
+.ttb-character-sheet .ttb-attack-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.ttb-character-sheet
+.ttb-attack-header
+.ttb-skill-test-button {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    margin-right: 5px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.ttb-character-sheet
+.ttb-attack-header
+.ttb-skill-customize-button:not(:hover):not(:focus-visible) {
+    opacity: 0.6;
+}
+
+/* Attack statistics */
+
+.ttb-character-sheet .ttb-attack-stats {
+    display: grid;
+    grid-template-columns:
+        1.6fr
+        0.6fr
+        1fr
+        1.25fr
+        minmax(88px, 1fr);
+    margin: 0;
+    padding: 6px 0 0;
+    border-top: 1px solid rgb(91 60 34 / 35%);
+}
+
+.ttb-character-sheet .ttb-attack-stats > div {
+    min-width: 0;
+}
+
+.ttb-character-sheet .ttb-attack-stats > div + div {
+    padding-left: 10px;
+    border-left: 1px solid rgb(91 60 34 / 25%);
+}
+
+.ttb-character-sheet .ttb-attack-stats dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #664829;
+}
+
+.ttb-character-sheet .ttb-attack-stats dd {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 22px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.ttb-character-sheet
+.ttb-attack-stats
+.ttb-attack-damage-button {
+    padding: 0;
+}
+
+/* Optional weapon information */
+
+.ttb-character-sheet .ttb-attack-detail {
+    display: inline-block;
+    margin: 5px 14px 0 0;
+}
+
+.ttb-character-sheet .ttb-attack-special {
+    margin-top: 5px;
+    white-space: pre-line;
+}
+
+/* ----------------------------------------- */
+/* Attack Triggers                           */
+/* ----------------------------------------- */
+
+.ttb-character-sheet .ttb-attack-triggers {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid rgb(91 60 34 / 25%);
+}
+
+.ttb-character-sheet .ttb-attack-triggers-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #664829;
+}
+
+.ttb-character-sheet .ttb-attack-trigger-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 18px;
+}
+
+.ttb-character-sheet .ttb-attack-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: help;
+}
+
+.ttb-character-sheet .ttb-attack-trigger-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.ttb-character-sheet .ttb-attack-trigger:hover {
+    color: var(--color-text-hyperlink);
+}
+
+.ttb-character-sheet
+.ttb-attack-trigger
+.ttb-skill-trigger-suits {
+    gap: 2px;
+    padding: 0;
+}
+
+.ttb-character-sheet
+.ttb-attack-trigger
+.ttb-conflict-suit {
+    width: 16px;
+    height: 16px;
+    background-color: transparent;
+    background-size: 15px 15px;
+    border: 0;
+}
+
+.ttb-character-sheet .ttb-add-attack {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    min-height: 24px;
+    padding: 3px 8px;
+    font-size: 0.8rem;
+}
+
+.ttb-character-sheet .ttb-remove-attack {
+    opacity: 0.5;
+}
+
+.ttb-character-sheet .ttb-remove-attack:hover {
+    color: #962e20;
+    opacity: 1;
+}

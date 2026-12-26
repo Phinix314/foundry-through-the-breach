@@ -844,12 +844,25 @@
                 </div>
             </section>
 
-            {{#each rows.attacks as |row|}}
+            <section class="ttb-box ttb-attacks">
+                <h2 class="ttb-attack-actions">
+                    Attacks
 
-                <div class="ttb-box attack-block">
-                    <h2>Attack</h2>
+                    <button
+                            type="button"
+                            class="ttb-add-attack"
+                            data-add-attack
+                    >
+                        <i class="fa-solid fa-plus"
+                           aria-hidden="true"></i>
+                        Add Attack
+                    </button>
+                </h2>
 
+                {{#each rows.attacks as |row|}}
+                <div class="attack-block ttb-attack-card">
                     <div class="ttb-attack-header">
+
                         <button
                                 type="button"
                                 class="ttb-skill-test-button"
@@ -859,49 +872,17 @@
                                 data-attack-index="{{row.index}}"
                                 {{#unless row.data.skillId}}disabled{{/unless}}
                         >
-                            <span class="ttb-skill-test-icon" aria-hidden="true"></span>
-                            {{#if row.data.name}}{{row.data.name}}{{else}}Attack{{/if}}
-                        </button>
+    <span class="ttb-skill-test-icon"
+          aria-hidden="true"></span>
 
-                        <span>AV {{row.linkedAV}}</span>
-                        {{#if row.data.range}}
                             <span>
-                                Range
-                                {{#if (eq row.data.attackType "melee")}}
-                                    <svg width="1em" height="1em" viewBox="0 0 16 16"
-                                        fill="currentColor" role="img" aria-label="Melee">
-                                        <title>Melee</title>
-                                        <path d="M5 1 Q5 8 1 13 Q7 9 7 3 Z
-                                                 M9 1 Q9 9 4 15 Q11 10 11 3 Z
-                                                 M13 2 Q13 9 9 14 Q15 10 15 4 Z"/>
-                                    </svg>
-                                {{else if (eq row.data.attackType "projectile")}}
-                                    <svg width="1em" height="1em" viewBox="0 0 16 16"
-                                        fill="currentColor" role="img" aria-label="Projectile">
-                                        <title>Projectile</title>
-                                        <path d="M1 3 H15 V6 H9 L8 9 H6 L5 13 H2 L4 7 H1 Z
-                                                 M6.5 6 L6 8 H7.3 L8 6 Z" fill-rule="evenodd"/>
-                                    </svg>
+                                {{#if row.data.name}}
+                                    {{row.data.name}}
+                                {{else}}
+                                    Unnamed Attack
                                 {{/if}}
-                                {{row.data.range}}
                             </span>
-                        {{/if}}
-                        {{#if row.damageLabel}}
-                            <button
-                                    type="button"
-                                    class="ttb-attack-damage-button"
-                                    data-damage-flip="{{row.index}}"
-                                    aria-haspopup="dialog"
-                                    title="Flip damage"
-                            >
-                                <span
-                                        class="ttb-skill-test-icon"
-                                        aria-hidden="true"
-                                ></span>
-
-                                Damage {{row.damageLabel}}
-                            </button>
-                        {{/if}}
+                        </button>
 
                         <button
                                 type="button"
@@ -911,9 +892,148 @@
                                 aria-haspopup="dialog"
                                 title="Edit attack settings"
                         >
-                            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                            <i class="fa-solid fa-gear"
+                               aria-hidden="true"></i>
                         </button>
+
+                        <button
+                                type="button"
+                                class="ttb-skill-customize-button ttb-remove-attack"
+                                data-remove-attack="{{row.index}}"
+                                title="Remove attack"
+                                aria-label="Remove attack"
+                        >
+                            <i class="fa-solid fa-trash-can"
+                               aria-hidden="true"></i>
+                        </button>
+
                     </div>
+
+                    <dl class="ttb-attack-stats">
+                        <div>
+                            <dt>Skill</dt>
+                            <dd>{{row.linkedSkillName}}</dd>
+                        </div>
+
+                        <div>
+                            <dt>AV</dt>
+                            <dd>{{row.linkedAV}}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Range</dt>
+                            <dd>
+                                {{#if row.data.range}}
+
+                                    {{#if (eq row.data.attackType "melee")}}
+                                        <svg width="1em"
+                                             height="1em"
+                                             viewBox="0 0 16 16"
+                                             fill="currentColor"
+                                             role="img"
+                                             aria-label="Melee">
+                                            <title>Melee</title>
+                                            <path d="M5 1 Q5 8 1 13 Q7 9 7 3 Z
+                                 M9 1 Q9 9 4 15 Q11 10 11 3 Z
+                                 M13 2 Q13 9 9 14 Q15 10 15 4 Z"/>
+                                        </svg>
+                                    {{else if (eq row.data.attackType "projectile")}}
+                                        <svg width="1em"
+                                             height="1em"
+                                             viewBox="0 0 16 16"
+                                             fill="currentColor"
+                                             role="img"
+                                             aria-label="Projectile">
+                                            <title>Projectile</title>
+                                            <path d="M1 3 H15 V6 H9 L8 9 H6 L5 13 H2 L4 7 H1 Z
+                                 M6.5 6 L6 8 H7.3 L8 6 Z"
+                                                  fill-rule="evenodd"/>
+                                        </svg>
+                                    {{/if}}
+
+                                    {{row.data.range}}
+                                {{else}}
+                                    —
+                                {{/if}}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Resist</dt>
+                            <dd>{{row.resistLabel}}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Damage</dt>
+                            <dd>
+                                {{#if row.damageLabel}}
+                                    <button
+                                            type="button"
+                                            class="ttb-attack-damage-button"
+                                            data-damage-flip="{{row.index}}"
+                                            aria-haspopup="dialog"
+                                            aria-label="Flip damage {{row.damageLabel}}"
+                                            title="Flip damage"
+                                    >
+                    <span class="ttb-skill-test-icon"
+                          aria-hidden="true"></span>
+
+                                        {{row.damageLabel}}
+                                    </button>
+                                {{else}}
+                                    —
+                                {{/if}}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    {{#if row.data.capacity}}
+                        <span class="ttb-attack-detail">
+        <b>Capacity:</b> {{row.data.capacity}}
+    </span>
+                    {{/if}}
+
+                    {{#if row.data.reload}}
+                        <span class="ttb-attack-detail">
+        <b>Reload:</b> {{row.data.reload}}
+    </span>
+                    {{/if}}
+
+                    {{#if row.data.special}}
+                        <div class="ttb-attack-special">
+                            <b>Special:</b> {{row.data.special}}
+                        </div>
+                    {{/if}}
+
+                    {{#if row.displayTriggers.length}}
+                        <div class="ttb-attack-triggers">
+        <span class="ttb-attack-triggers-label">
+            Triggers
+        </span>
+
+                            <div class="ttb-attack-trigger-list">
+                                {{#each row.displayTriggers as |trigger|}}
+                                    <span
+                                            class="ttb-attack-trigger"
+                                            title="{{trigger.description}}"
+                                    >
+                    <span class="ttb-skill-trigger-suits">
+                        {{#each trigger.requiredSuits as |suit|}}
+                            <span
+                                    class="ttb-conflict-suit ttb-conflict-suit--{{suit}}"
+                                    aria-label="{{suit}}"
+                            ></span>
+                        {{/each}}
+                    </span>
+
+                    <span class="ttb-attack-trigger-name">
+                        {{trigger.name}}
+                    </span>
+                </span>
+                                {{/each}}
+                            </div>
+                        </div>
+                    {{/if}}
 
                     <template data-attack-editor>
                         <div class="ttb-grid four compact">
@@ -1062,7 +1182,11 @@
                         </section>
                     </template>
                 </div>
-            {{/each}}
+
+                {{else}}
+                    <p>No attacks yet. Use Add Attack to create one.</p>
+                {{/each}}
+            </section>
         </div>
 
         <div

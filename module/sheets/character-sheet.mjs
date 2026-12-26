@@ -3,7 +3,8 @@ import {
 } from "../data/skill-catalog.mjs";
 
 import {
-    calculateCharacterDerivedValues
+    calculateCharacterDerivedValues,
+    attackRow
 } from "../data/character-data.mjs";
 
 import {
@@ -255,7 +256,10 @@ export class TTBCharacterSheet extends ActorSheetV1 {
             buildSkillColumns(skillGroups);
 
         context.rows = {
-            attacks: rowData(system.attacks, 2, {}).map(row => {
+            attacks: rowData(
+                system.attacks,
+                system.attacks.length
+            ).map(row => {
                 const linkedSkill = skillRows.find(
                     skill => skill.data.id === row.data.skillId
                 );
@@ -272,7 +276,26 @@ export class TTBCharacterSheet extends ActorSheetV1 {
                     damageLabel: damageTiers.some(tier => tier.value !== null)
                         ? damageTiers.map(tier => tier.value ?? "—").join("/")
                         : "",
+                    displayTriggers: [
+                        ...(Array.isArray(linkedSkill?.data.triggers)
+                            ? linkedSkill.data.triggers
+                            : []),
+
+                        ...(Array.isArray(row.data.triggers)
+                            ? row.data.triggers
+                            : [])
+                    ].filter(trigger =>
+                        trigger?.name?.trim() &&
+                        trigger.requiredSuits?.length
+                    ),
+                    linkedSkillName: linkedSkill?.data.name ?? "—",
                     linkedAV: linkedSkill?.data.av ?? "—",
+
+                    resistLabel: row.data.resist === "willpower"
+                        ? "Willpower"
+                        : !row.data.resist || row.data.resist === "defense"
+                            ? "Defense"
+                            : row.data.resist,
                     skillOptions: skillRows.map(({ data }) => ({
                         id: data.id,
                         name: data.name,
@@ -1048,6 +1071,26 @@ export class TTBCharacterSheet extends ActorSheetV1 {
 
         const root = html[0] ?? html;
 
+        root.querySelector("[data-add-attack]")
+            ?.addEventListener("click", async event => {
+                event.preventDefault();
+
+                await this._addAttack();
+            });
+
+        for (const button of root.querySelectorAll(
+            "[data-remove-attack]"
+        )) {
+            button.addEventListener("click", async event => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                await this._removeAttack(
+                    Number(button.dataset.removeAttack)
+                );
+            });
+        }
+
         for (const button of root.querySelectorAll(
             "[data-damage-flip]"
         )) {
@@ -1330,6 +1373,75 @@ export class TTBCharacterSheet extends ActorSheetV1 {
 
                 applyCategoryFilter(category);
             });
+    }
+
+    async _addAttack() {
+        if (!this.isEditable) return;
+
+        const attacks =
+            this.actor.toObject().system.attacks;
+
+        attacks.push(attackRow());
+
+        await this.actor.update({
+            "system.attacks": attacks
+        });
+    }
+
+    async _removeAttack(index) {
+        if (!this.isEditable) return;
+
+        const attacks =
+            this.actor.toObject().system.attacks;
+
+        const attack = attacks[index];
+
+        if (!attack) return;
+
+        const name =
+            attack.name?.trim() || "Unnamed Attack";
+
+        const confirmed =
+            await foundry.applications.api.DialogV2.confirm({
+                window: {
+                    title: "Remove Attack"
+                },
+
+                content: `
+                <p>
+                    Remove
+                    <strong>
+                        ${foundry.utils.escapeHTML(name)}
+                    </strong>
+                    from this character?
+                </p>
+            `,
+
+                rejectClose: false,
+                defaultYes: false
+            });
+
+        if (!confirmed) return;
+
+        const currentAttacks =
+            this.actor.toObject().system.attacks;
+
+        if (
+            JSON.stringify(currentAttacks[index]) !==
+            JSON.stringify(attack)
+        ) {
+            ui.notifications.warn(
+                "The attack changed. Please try again."
+            );
+
+            return;
+        }
+
+        currentAttacks.splice(index, 1);
+
+        await this.actor.update({
+            "system.attacks": currentAttacks
+        });
     }
 
     async _editAttack(index, template) {
