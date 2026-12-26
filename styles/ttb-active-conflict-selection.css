@@ -338,3 +338,31 @@ button.ttb-conflict-choice:disabled {
     font-weight: 700;
     color: #ff8875;
 }
+
+/* ----------------------------------------- */
+/* Chat: Flip Damage                         */
+/* ----------------------------------------- */
+
+.ttb-conflict-result .ttb-chat-flip-damage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 28px;
+    margin-top: 8px;
+    padding: 4px 8px;
+
+    background: rgb(68 43 24 / 0.1);
+    border: 1px solid #6b5135;
+    border-radius: 4px;
+
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ttb-conflict-result .ttb-chat-flip-damage:hover {
+    background: rgb(68 43 24 / 0.22);
+    box-shadow: 0 0 4px rgb(68 43 24 / 0.35);
+}

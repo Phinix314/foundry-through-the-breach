@@ -266,6 +266,19 @@ export function calculateDamageAccuracyModifier(
     return -1;
 }
 
+export function calculateDamageFlipModifier({
+                                                accuracy = 0,
+                                                inherent = 0,
+                                                situational = 0
+                                            } = {}) {
+    const total =
+        integer(accuracy) +
+        integer(inherent) +
+        integer(situational);
+
+    return Math.max(-3, Math.min(3, total));
+}
+
 export function calculateDamageResult(card, track) {
     const { joker, color, value } = card;
 
@@ -371,6 +384,7 @@ export async function createActiveConflict({
                                                situationalSuits = [],
                                                tnSuits = [],
                                                inherentFlipModifier = 0,
+                                               accuracyFlipModifier = 0,
                                                situationalFlipModifier = 0,
                                                selectionOverrides = {}
                                            } = {}) {
@@ -425,7 +439,13 @@ export async function createActiveConflict({
             integer(situationalFlipModifier);
 
         const flipModifier =
-            inherentFlip + situationalFlip;
+            source.type === "damage"
+                ? calculateDamageFlipModifier({
+                    accuracy: accuracyFlipModifier,
+                    inherent: inherentFlip,
+                    situational: situationalFlip
+                })
+                : inherentFlip + situationalFlip;
 
         const parsedTn =
             tn === null || tn === ""
@@ -479,6 +499,9 @@ export async function createActiveConflict({
 
             tnSuits:
                 normalizeSuitList(tnSuits),
+
+            accuracyFlipModifier:
+                integer(accuracyFlipModifier),
 
             inherentFlipModifier:
             inherentFlip,
@@ -1536,8 +1559,58 @@ function renderDeclaredTrigger(
     `;
 }
 
-function renderDamageResult(result) {
+function renderConflictCardStack(result) {
     const card = result.selectedCard;
+    const otherCards = result.unselectedFateCards ?? [];
+
+    const otherCardNames = otherCards
+        .map(otherCard => otherCard.name)
+        .join(", ");
+
+    const stackTooltip = otherCards.length > 0
+        ? `Selected: ${card.name}. Other flipped cards: ${otherCardNames}`
+        : `Selected: ${card.name}`;
+
+    const stackClass =
+        otherCards.length === 0
+            ? ""
+            : otherCards.length === 1
+                ? "ttb-conflict-card-stack--one"
+                : "ttb-conflict-card-stack--many";
+
+    return `
+        <div class="ttb-conflict-selected">
+            <span class="ttb-conflict-selected__label">
+                Selected
+            </span>
+
+            <div
+                class="ttb-conflict-card-stack ${stackClass}"
+                data-tooltip="${escapeChat(stackTooltip)}"
+            >
+                <img
+                    class="ttb-conflict-selected__card"
+                    src="${escapeChat(card.img)}"
+                    alt="${escapeChat(card.name)}"
+                >
+
+                ${otherCards.length > 0 ? `
+                    <span class="ttb-conflict-stack-count">
+                        +${otherCards.length}
+                    </span>
+                ` : ""}
+
+                ${card.isCheat ? `
+                    <span class="ttb-conflict-cheat">
+                        Cheated
+                    </span>
+                ` : ""}
+            </div>
+        </div>
+    `;
+}
+
+function renderDamageResult(result) {
     const track = result.damageTrack;
 
     const tierLabel = {
@@ -1553,26 +1626,7 @@ function renderDamageResult(result) {
             </h3>
 
             <div class="ttb-conflict-main">
-                <div class="ttb-conflict-selected">
-                    <span class="ttb-conflict-selected__label">
-                        Selected
-                    </span>
-
-                    <div class="ttb-conflict-card-stack">
-                        <img
-                            class="ttb-conflict-selected__card"
-                            src="${escapeChat(card.img)}"
-                            alt="${escapeChat(card.name)}"
-                        >
-
-                        ${card.isCheat ? `
-                            <span class="ttb-conflict-cheat">
-                                Cheated
-                            </span>
-                        ` : ""}
-                    </div>
-                </div>
-
+              ${renderConflictCardStack(result)}
                 <div class="ttb-conflict-summary">
                     <div class="ttb-conflict-number-row">
                         <span class="ttb-conflict-number-label">
@@ -1724,28 +1778,6 @@ function renderActiveConflictResult(result) {
             result.declaredTrigger
         );
 
-    const otherCards =
-        result.unselectedFateCards ?? [];
-
-    const otherCardNames =
-        otherCards
-            .map((otherCard) =>
-                otherCard.name
-            )
-            .join(", ");
-
-    const stackTooltip =
-        otherCards.length > 0
-            ? `Selected: ${card.name}. Other flipped cards: ${otherCardNames}`
-            : `Selected: ${card.name}`;
-
-    const stackClass =
-        otherCards.length === 0
-            ? ""
-            : otherCards.length === 1
-                ? "ttb-conflict-card-stack--one"
-                : "ttb-conflict-card-stack--many";
-
     const tnValueHtml = result.hasNumericTn
         ? `
         <span class="ttb-conflict-number__value">
@@ -1779,40 +1811,7 @@ function renderActiveConflictResult(result) {
             </h3>
 
             <div class="ttb-conflict-main">
-                <div class="ttb-conflict-selected">
-                    <span class="ttb-conflict-selected__label">
-                        Selected
-                    </span>
-
-                    <div
-                        class="ttb-conflict-card-stack ${stackClass}"
-                        data-tooltip="${escapeChat(stackTooltip)}"
-                    >
-                        <img
-                            class="ttb-conflict-selected__card"
-                            src="${escapeChat(card.img)}"
-                            alt="${escapeChat(card.name)}"
-                        >
-
-                        ${otherCards.length > 0
-        ? `
-                                <span class="ttb-conflict-stack-count">
-                                    +${otherCards.length}
-                                </span>
-                            `
-        : ""
-    }
-
-                        ${card.isCheat
-        ? `
-                                <span class="ttb-conflict-cheat">
-                                    Cheated
-                                </span>
-                            `
-        : ""
-    }
-                    </div>
-                </div>
+                ${renderConflictCardStack(result)}
 
                 <div class="ttb-conflict-summary">
                     <div class="ttb-conflict-number-row">

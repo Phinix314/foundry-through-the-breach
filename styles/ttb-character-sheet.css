@@ -1063,3 +1063,88 @@ input[name="triggerName"] {
     gap: 4px;
     margin-top: 6px;
 }
+
+/* ----------------------------------------- */
+/* Damage Flip Dialog                        */
+/* ----------------------------------------- */
+
+.ttb-damage-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.ttb-damage-dialog__header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.ttb-damage-dialog__header strong {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ttb-damage-dialog__header span {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6c582;
+    white-space: nowrap;
+}
+
+.ttb-damage-dialog__modifiers {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    align-items: center;
+    gap: 12px;
+}
+
+.ttb-damage-dialog__modifiers > span:nth-child(even) {
+    text-align: center;
+    font-weight: 600;
+}
+
+.ttb-damage-dialog__total {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    font-size: 16px;
+}
+
+.ttb-damage-dialog__total [data-final-flip] {
+    text-align: center;
+    color: #e6c582;
+}
+
+/* ----------------------------------------- */
+/* Attack Damage Button                      */
+/* ----------------------------------------- */
+
+.ttb-character-sheet .ttb-attack-damage-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: auto;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 2px 3px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ttb-character-sheet .ttb-attack-damage-button:hover,
+.ttb-character-sheet .ttb-attack-damage-button:focus-visible {
+    color: var(--color-text-hyperlink);
+    text-shadow: none;
+}

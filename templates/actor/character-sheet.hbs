@@ -887,7 +887,20 @@
                             </span>
                         {{/if}}
                         {{#if row.damageLabel}}
-                            <span>Damage {{row.damageLabel}}</span>
+                            <button
+                                    type="button"
+                                    class="ttb-attack-damage-button"
+                                    data-damage-flip="{{row.index}}"
+                                    aria-haspopup="dialog"
+                                    title="Flip damage"
+                            >
+                                <span
+                                        class="ttb-skill-test-icon"
+                                        aria-hidden="true"
+                                ></span>
+
+                                Damage {{row.damageLabel}}
+                            </button>
                         {{/if}}
 
                         <button

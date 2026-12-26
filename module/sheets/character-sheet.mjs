@@ -21,6 +21,10 @@ import {
     bindTriggerEditor
 } from "../ui/skill-customization-dialog.mjs";
 
+import {
+    requestDamageFlip
+} from "../ui/damage-flip-dialog.mjs";
+
 const SYSTEM_ID = "through-the-breach";
 
 const ActorSheetV1 =
@@ -1043,6 +1047,31 @@ export class TTBCharacterSheet extends ActorSheetV1 {
         super.activateListeners(html);
 
         const root = html[0] ?? html;
+
+        for (const button of root.querySelectorAll(
+            "[data-damage-flip]"
+        )) {
+            button.addEventListener("click", async event => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (!this.isEditable) return;
+
+                try {
+                    await requestDamageFlip({
+                        actorUuid: this.actor.uuid,
+                        attackId: button.dataset.damageFlip
+                    });
+                } catch (error) {
+                    console.error(
+                        "through-the-breach | Damage flip failed",
+                        error
+                    );
+
+                    ui.notifications.error(error.message);
+                }
+            });
+        }
 
         for (const gear of root.querySelectorAll("[data-attack-settings]")) {
             gear.addEventListener("click", async () => {

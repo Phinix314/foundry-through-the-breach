@@ -125,6 +125,10 @@ import {
     TTBToken
 } from "./module/canvas/ttb-token.mjs";
 
+import {
+    registerDamageChatHooks
+} from "./module/ui/damage-flip-dialog.mjs";
+
 const SYSTEM_ID = "through-the-breach";
 
 async function ensureActorCardStacks(actor, { notify = false } = {}) {
@@ -199,6 +203,7 @@ Hooks.once("init", () => {
         }
     };
 
+    registerDamageChatHooks();
 
     Actors.registerSheet(SYSTEM_ID, TTBCharacterSheet, {
         types: ["character"],

@@ -40,7 +40,7 @@
     - 0.0.8.3.1 Introduced an Edit Attack Dialog, connected Skills (including Triggers) to Attacks and a Damage Track.
     - 0.0.8.3.2 Damage flip calculation and resolution logic, including accuracy modifiers and Jokers.
     - 0.0.8.3.3 Damage flip dialog and clickable damage tracks.
-    - 0.0.8.3.4 Connect successful attacks to damage flips via chat.
+    - 0.0.8.3.4 Connect (successful) attacks to damage flips via chat.
     - 0.0.8.3.5 Add/remove individual attacks, starting with one attack.
   - 0.0.8.4 NPC Actor
     - 0.0.8.4.1 Separate NPC actor type and data model and stop NPCs from automatic Twist Deck and hand creation.
@@ -86,6 +86,8 @@
 - Visual Design of Charackter Sheet
   - Skill Tables!
   - Attacks
+    - Damage flip dialog: improve modifier representation.
+- Standardize positive/negative flip iconography across dialogs.
 
 # Known Issues:
 ## Major 
