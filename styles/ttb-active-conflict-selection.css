@@ -294,3 +294,47 @@ button.ttb-conflict-choice:disabled {
     line-height: 1.35;
     opacity: 0.78;
 }
+
+/* ----------------------------------------- */
+/* Damage Flip Selection                     */
+/* ----------------------------------------- */
+
+.ttb-conflict-select__damage-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.ttb-conflict-select__damage-track strong {
+    font-size: 1.05rem;
+    color: #e6c582;
+}
+
+.ttb-conflict-choice__damage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+    line-height: 1.2;
+}
+
+.ttb-conflict-choice__damage-tier {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.ttb-conflict-choice__damage-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e6c582;
+}
+
+.ttb-conflict-choice__critical {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ff8875;
+}

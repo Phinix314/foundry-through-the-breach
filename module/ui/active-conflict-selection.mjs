@@ -1,5 +1,6 @@
 import {
-    getActiveConflictSelectionPresentation
+    getActiveConflictSelectionPresentation,
+    calculateDamageResult
 } from "../cards/active-conflict.mjs";
 
 import {
@@ -7,6 +8,8 @@ import {
     confirmActiveConflictSelection,
     confirmActiveConflictTrigger
 } from "../cards/conflict-socket.mjs";
+
+
 
 const {
     ApplicationV2,
@@ -325,12 +328,40 @@ export class TTBActiveConflictSelection
             ?? presentation.defaultSelection;
 
         const prepareCards = (cards) =>
-            cards.map((card) => ({
-                ...card,
-                selected:
-                    card.source === selected?.source &&
-                    card.id === selected?.cardId
-            }));
+            cards.map((card) => {
+                const damageResult = presentation.isDamage
+                    ? calculateDamageResult(
+                        card,
+                        presentation.damageTrack
+                    )
+                    : null;
+
+                const tierLabels = {
+                    weak: "Weak",
+                    moderate: "Moderate",
+                    severe: "Severe"
+                };
+
+                return {
+                    ...card,
+
+                    selected:
+                        card.source === selected?.source &&
+                        card.id === selected?.cardId,
+
+                    isDamage: presentation.isDamage,
+
+                    damage: damageResult?.damage ?? null,
+
+                    damageTier: damageResult
+                        ? tierLabels[damageResult.tier] ?? "No damage"
+                        : null,
+
+                    severeCritical:
+                        damageResult?.severeCritical ?? false
+                };
+            });
+
 
         return {
             selection: {
@@ -429,7 +460,8 @@ export class TTBActiveConflictSelection
 
                     if (
                         selectedCard.joker === true &&
-                        selectedCard.color === "red"
+                        selectedCard.color === "red" &&
+                        this.presentation.source?.type !== "damage"
                     ) {
                         selectedSuit = await chooseRedJokerSuit();
 

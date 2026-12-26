@@ -37,23 +37,37 @@
     - 0.0.8.2.4 Enable Defense and Willpower tests from Main and Combat
     - 0.0.8.2.5 Use Fate flips for Initiative from the character sheet and combat tracker
   - 0.0.8.3 Usable attacks from the Combat tab
-    - 0.0.8.3.1 Introduced an Edit Attack Dialog, also connected Skills (including Triggers) to Attacks and a Damage Track.
-    - 0.0.8.3.* Start each new character with one attack row,let the player add or remove rows individually.
-- 0.1.0  first usable table prototype
+    - 0.0.8.3.1 Introduced an Edit Attack Dialog, connected Skills (including Triggers) to Attacks and a Damage Track.
+    - 0.0.8.3.2 Damage flip calculation and resolution logic, including accuracy modifiers and Jokers.
+    - 0.0.8.3.3 Damage flip dialog and clickable damage tracks.
+    - 0.0.8.3.4 Connect successful attacks to damage flips via chat.
+    - 0.0.8.3.5 Add/remove individual attacks, starting with one attack.
+  - 0.0.8.4 NPC Actor
+    - 0.0.8.4.1 Separate NPC actor type and data model and stop NPCs from automatic Twist Deck and hand creation.
+    - 0.0.8.4.2 Basic NPC sheet with name, portrait, Wounds, Initiative and notes.
+    - 0.0.8.4.3 Token integration and combat tracker support similar to fated charackters.
+  - 0.0.8.5 Magic
+- 0.1.0 First usable table prototype
   
 
 # Untracked Tasks
 - improved charackter sheet.
   - Ability to pop out/Improve Talents. 
   - Create/Update Fatedeck from Characktersheet.
+- Handle Multiple TN's 
 
 # Untracked Ideas
 - Items
 - Charackter Creation
 - Persuits
-- npc data model
 - - Undo Button
 - Tokens and Conditions
+- - Combat automation
+- Automatically determine attack TN from targeted NPC.
+- Apply damage to targeted actors with confirmation.
+- Account for Armor and damage reduction.
+- Automatic damage flip modifiers from weapons, talents and targets.
+- Expand NPC sheet into a complete NPC stat card.
 
 # Quality of Life
 - If not enough cards to draw/flip automatically shuffle deck. 
@@ -66,14 +80,17 @@
 - delete player decks of deleted charackters
 
 # Refractoring 
+- Minimize time that active duals are active in order for a smoother hadnlign of multiple people flipping.
 - Replace user-facing “Conflict” terminology with “Challenge Duel” or “Duel”.
   - Internal activeConflict naming can remain temporarily to avoid a risky broad refactor.
 - Visual Design of Charackter Sheet
   - Skill Tables!
+  - Attacks
 
 # Known Issues:
 ## Major 
  - Cancel an unconfirmed structured conflict safely
+ - Only GM can resolve conflicts.
 ## Minor
    - HP bar cant be set to negative from the token 
    - Having more then 4 Players (on 1080) the card docks overflow . 

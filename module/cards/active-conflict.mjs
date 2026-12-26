@@ -89,6 +89,52 @@ function normalizeConflictTrigger(trigger = {}) {
     };
 }
 
+export async function getAttackDamageTrack(
+    actorUuid,
+    attackId
+) {
+    const actor = await fromUuid(actorUuid);
+
+    if (!actor) {
+        throw new Error("Damage actor could not be found.");
+    }
+
+    const rawIndex = String(attackId ?? "");
+    const index = Number(rawIndex);
+
+    if (
+        !/^\d+$/.test(rawIndex) ||
+        !Number.isSafeInteger(index)
+    ) {
+        throw new Error("Invalid attack index.");
+    }
+
+    const attack = actor.system.attacks?.[index];
+
+    if (!attack) {
+        throw new Error("Attack could not be found.");
+    }
+
+    const track = attack.damageTrack;
+
+    for (const tier of ["weak", "moderate", "severe"]) {
+        if (
+            !Number.isInteger(track?.[tier]) ||
+            track[tier] < 0
+        ) {
+            throw new Error(
+                `${attack.name} requires a complete damage track.`
+            );
+        }
+    }
+
+    return {
+        weak: track.weak,
+        moderate: track.moderate,
+        severe: track.severe
+    };
+}
+
 async function getSourceTriggers(actorUuid, source) {
     if (!["skill", "attack"].includes(source?.type)) {
         return [];
@@ -198,6 +244,69 @@ function integer(value, fallback = 0) {
     return Number.isFinite(number)
         ? Math.trunc(number)
         : fallback;
+}
+
+export function calculateDamageAccuracyModifier(
+    difference
+) {
+    if (difference === null || difference === undefined) {
+        return 0;
+    }
+
+    if (!Number.isInteger(difference) || difference < 0) {
+        throw new Error(
+            "Damage accuracy requires a successful attack."
+        );
+    }
+
+    if (difference >= 20) return 2;
+    if (difference >= 10) return 1;
+    if (difference >= 5) return 0;
+
+    return -1;
+}
+
+export function calculateDamageResult(card, track) {
+    const { joker, color, value } = card;
+
+    if (joker && color === "black") {
+        return {
+            tier: null,
+            damage: 0,
+            severeCritical: false
+        };
+    }
+
+    if (
+        joker
+            ? color !== "red"
+            : !Number.isInteger(value) ||
+            value < 1 ||
+            value > 13
+    ) {
+        throw new Error("Invalid damage card.");
+    }
+
+    const tier =
+        joker || value >= 11
+            ? "severe"
+            : value >= 6
+                ? "moderate"
+                : "weak";
+
+    const damage = track?.[tier];
+
+    if (!Number.isInteger(damage) || damage < 0) {
+        throw new Error(
+            `Missing or invalid ${tier} damage.`
+        );
+    }
+
+    return {
+        tier,
+        damage,
+        severeCritical: joker === true
+    };
 }
 
 function formatFlipModifier(value) {
@@ -329,6 +438,14 @@ export async function createActiveConflict({
                 source
             );
 
+        const damageTrack =
+            source.type === "damage"
+                ? await getAttackDamageTrack(
+                    actorUuid,
+                    source.id
+                )
+                : null;
+
         const conflict = {
             version: 2,
             id: foundry.utils.randomID(16),
@@ -344,6 +461,7 @@ export async function createActiveConflict({
             },
 
             sourceTriggers,
+            damageTrack,
 
             actingValue:
             normalizedActingValue,
@@ -774,6 +892,14 @@ export async function getActiveConflictSelectionPresentation() {
 
         source: foundry.utils.deepClone(conflict.source),
 
+        isDamage:
+            conflict.source?.type === "damage",
+
+        damageTrack:
+            conflict.damageTrack
+                ? foundry.utils.deepClone(conflict.damageTrack)
+                : null,
+
         actingValue:
             integer(conflict.actingValue),
 
@@ -880,7 +1006,10 @@ export async function selectActiveConflictCard({
     let resolvedSuit = selectedCard.suit;
     let resolvedSuitLabel = selectedCard.suitLabel;
 
-    if (isRedJoker) {
+    if (
+        isRedJoker &&
+        conflict.source?.type !== "damage"
+    ) {
         resolvedSuit = String(
             selectedSuit ?? ""
         ).toLowerCase();
@@ -921,7 +1050,10 @@ export async function selectActiveConflictCard({
 
     conflict.selectedCardId = confirmedCardId;
     conflict.selectedCardSource = selectedCard.source;
-    conflict.selectedSuit = isRedJoker ? resolvedSuit : null;
+    conflict.selectedSuit =
+        isRedJoker && conflict.source?.type !== "damage"
+            ? resolvedSuit
+            : null;
     conflict.selectedBy = selectedBy;
     conflict.selectedAt = Date.now();
 
@@ -1095,6 +1227,48 @@ export function getActiveConflictResult() {
         throw new Error(
             "The active conflict has no valid selected-card snapshot."
         );
+    }
+
+    if (conflict.source?.type === "damage") {
+        const damageResult = calculateDamageResult(
+            selectedCard,
+            conflict.damageTrack
+        );
+
+        const pile = getConflictPile();
+
+        const unselectedFateCards =
+            (conflict.flippedCardIds ?? [])
+                .map(id => pile.cards.get(id))
+                .filter(card =>
+                    card &&
+                    card.id !== conflict.selectedCardId
+                )
+                .map(card =>
+                    formatSelectionCard(card, "fate")
+                );
+
+        return {
+            conflictId: conflict.id,
+            actorUuid: conflict.actorUuid,
+
+            source:
+                foundry.utils.deepClone(conflict.source),
+
+            damageTrack:
+                foundry.utils.deepClone(conflict.damageTrack),
+
+            damage: damageResult.damage,
+            tier: damageResult.tier,
+            severeCritical: damageResult.severeCritical,
+
+            flipModifier: conflict.flipModifier,
+
+            selectedCard:
+                foundry.utils.deepClone(selectedCard),
+
+            unselectedFateCards
+        };
     }
 
     const actingValue =
@@ -1362,7 +1536,80 @@ function renderDeclaredTrigger(
     `;
 }
 
+function renderDamageResult(result) {
+    const card = result.selectedCard;
+    const track = result.damageTrack;
+
+    const tierLabel = {
+        weak: "Weak",
+        moderate: "Moderate",
+        severe: "Severe"
+    }[result.tier] ?? "No damage";
+
+    return `
+        <div class="ttb-chat-card ttb-conflict-result">
+            <h3 class="ttb-conflict-title">
+                ${escapeChat(result.source.label)}
+            </h3>
+
+            <div class="ttb-conflict-main">
+                <div class="ttb-conflict-selected">
+                    <span class="ttb-conflict-selected__label">
+                        Selected
+                    </span>
+
+                    <div class="ttb-conflict-card-stack">
+                        <img
+                            class="ttb-conflict-selected__card"
+                            src="${escapeChat(card.img)}"
+                            alt="${escapeChat(card.name)}"
+                        >
+
+                        ${card.isCheat ? `
+                            <span class="ttb-conflict-cheat">
+                                Cheated
+                            </span>
+                        ` : ""}
+                    </div>
+                </div>
+
+                <div class="ttb-conflict-summary">
+                    <div class="ttb-conflict-number-row">
+                        <span class="ttb-conflict-number-label">
+                            Damage
+                        </span>
+
+                        <strong class="ttb-conflict-number">
+                            ${result.damage}
+                        </strong>
+                    </div>
+
+                    <small>
+                        ${track.weak}/${track.moderate}/${track.severe}
+                    </small>
+
+                    <div class="ttb-conflict-outcome
+                                ttb-conflict-outcome--neutral">
+                        <strong>${tierLabel}</strong>
+                    </div>
+
+                    ${result.severeCritical ? `
+                        <strong>
+                            Severe Critical Effect
+                        </strong>
+                    ` : ""}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
 function renderActiveConflictResult(result) {
+
+    if (result.source?.type === "damage") {
+        return renderDamageResult(result);
+    }
+
     const card = result.selectedCard;
     const hasTarget = result.hasTarget;
 

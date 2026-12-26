@@ -7,20 +7,29 @@
             </div>
 
             <div class="ttb-conflict-select__summary">
-               <span class="ttb-conflict-select__av">
-                    AV: {{selection.modifiedActingValue}}
+                {{#if selection.isDamage}}
+                    <span class="ttb-conflict-select__damage-track"
+                          data-tooltip="Weak / Moderate / Severe">
+                        Damage:
+                        <strong>
+                            {{selection.damageTrack.weak}} /
+                            {{selection.damageTrack.moderate}} /
+                            {{selection.damageTrack.severe}}
+                        </strong>
+                    </span>
+                {{else}}
+                    <span class="ttb-conflict-select__av">
+                        AV: {{selection.modifiedActingValue}}
 
-                                   {{#each selection.actingSuits}}
-                                       <span
-                                               class="
-                                ttb-conflict-suit
-                                ttb-conflict-suit--{{id}}
-                            "
-                                               data-tooltip="{{label}} — {{sourceLabel}}"
-                                               aria-label="{{label}}"
-                                       ></span>
-                                   {{/each}}
-                </span>
+                        {{#each selection.actingSuits}}
+                            <span
+                                    class="ttb-conflict-suit ttb-conflict-suit--{{id}}"
+                                    data-tooltip="{{label}} — {{sourceLabel}}"
+                                    aria-label="{{label}}"
+                            ></span>
+                        {{/each}}
+                    </span>
+                {{/if}}
                 {{#if selection.flipLabel}}
                     <span>Flip: {{selection.flipLabel}}</span>
                 {{/if}}
@@ -64,8 +73,28 @@
                         </span>
 
                         <span>
-                        {{value}} · {{suitLabel}}
-                    </span>
+                            {{#if isDamage}}
+                                <span class="ttb-conflict-choice__damage">
+        <span class="ttb-conflict-choice__damage-tier">
+            {{damageTier}}
+        </span>
+
+        <strong class="ttb-conflict-choice__damage-value">
+            {{damage}} Damage
+        </strong>
+
+                                    {{#if severeCritical}}
+                                        <span class="ttb-conflict-choice__critical">
+                Severe Critical
+            </span>
+                                    {{/if}}
+    </span>
+                            {{else}}
+                                <span>
+        {{value}} · {{suitLabel}}
+    </span>
+                            {{/if}}
+                        </span>
                     </button>
                 {{/each}}
             </div>
@@ -99,8 +128,28 @@
                             </span>
 
                             <span>
-                            {{value}} · {{suitLabel}}
-                        </span>
+                                {{#if isDamage}}
+                                    <span class="ttb-conflict-choice__damage">
+        <span class="ttb-conflict-choice__damage-tier">
+            {{damageTier}}
+        </span>
+
+        <strong class="ttb-conflict-choice__damage-value">
+            {{damage}} Damage
+        </strong>
+
+                                        {{#if severeCritical}}
+                                            <span class="ttb-conflict-choice__critical">
+                Severe Critical
+            </span>
+                                        {{/if}}
+    </span>
+                                {{else}}
+                                    <span>
+        {{value}} · {{suitLabel}}
+    </span>
+                                {{/if}}
+                            </span>
                         </button>
                     {{/each}}
                 </div>
@@ -116,5 +165,4 @@
             Confirm Selection
         </button>
     </footer>
-</div>
 </div>
