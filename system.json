@@ -2,7 +2,7 @@
   "id": "through-the-breach",
   "title": "Through the Breach",
   "description": "Unofficial Through the Breach system for Foundry VTT",
-  "version": "0.0.8.3.4 ",
+  "version": "0.0.8.4 ",
   "socket": true,
   "primaryTokenAttribute": "wounds",
   "compatibility": {
@@ -19,12 +19,20 @@
   "esmodules": [
     "ttb.mjs"
   ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
   "styles": [
     "styles/ttb.css",
     "styles/ttb-card-dock.css",
     "styles/ttb-card-dock-popout.css",
     "styles/ttb-active-conflict-selection.css",
-    "styles/ttb-character-sheet.css"
+    "styles/ttb-character-sheet.css",
+    "styles/ttb-npc-sheet.css"
   ],
   "media": [
     {
@@ -35,7 +43,8 @@
   ],
   "documentTypes": {
     "Actor": {
-      "character": {}
+      "character": {},
+      "npc": {}
     }
   },
   "manifest": "https://raw.githubusercontent.com/Phinix314/foundry-through-the-breach/refs/heads/main/system.json",

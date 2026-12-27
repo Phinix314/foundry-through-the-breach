@@ -9,6 +9,7 @@ import {
 } from "./module/ui/card-dock.mjs";
 
 import {TTBCharacterData} from "./module/data/character-data.mjs";
+import {TTBNpcData} from "./module/data/npc-data.mjs";
 import {TTBCharacterSheet} from "./module/sheets/character-sheet.mjs";
 import {
     ensureFateDeck,
@@ -122,6 +123,10 @@ import {
 } from "./module/documents/ttb-actor.mjs";
 
 import {
+    TTBNpcSheet
+} from "./module/sheets/npc-sheet.mjs";
+
+import {
     TTBToken
 } from "./module/canvas/ttb-token.mjs";
 
@@ -167,6 +172,9 @@ Hooks.once("init", () => {
     CONFIG.Actor.dataModels.character =
         TTBCharacterData;
 
+    CONFIG.Actor.dataModels.npc =
+        TTBNpcData;
+
     CONFIG.ui.combat = class TTBCombatTracker extends CONFIG.ui.combat {
         _getEntryContextOptions() {
             const options = super._getEntryContextOptions();
@@ -205,9 +213,20 @@ Hooks.once("init", () => {
 
     registerDamageChatHooks();
 
+    const {
+        Actors
+    } = foundry.documents.collections;
+
     Actors.registerSheet(SYSTEM_ID, TTBCharacterSheet, {
         types: ["character"],
-        makeDefault: true
+        makeDefault: true,
+        label: "Fated Sheet"
+    });
+
+    Actors.registerSheet(SYSTEM_ID, TTBNpcSheet, {
+        types: ["npc"],
+        makeDefault: true,
+        label: "NPC Sheet"
     });
 
     initializeTtbCardDock();

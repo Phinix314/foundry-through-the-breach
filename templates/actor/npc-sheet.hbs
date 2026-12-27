@@ -1,0 +1,74 @@
+<div class="ttb-npc-content">
+
+    <header class="ttb-npc-header">
+
+        <button
+                type="button"
+                class="ttb-npc-portrait"
+                data-action="editPortrait"
+                title="Change portrait"
+        >
+            <img
+                    src="{{actor.img}}"
+                    alt="{{actor.name}}"
+            >
+        </button>
+
+        <div class="ttb-npc-identity">
+            <input
+                    type="text"
+                    name="name"
+                    class="ttb-npc-name"
+                    value="{{actor.name}}"
+                    placeholder="NPC Name"
+            >
+        </div>
+
+    </header>
+
+    <section class="ttb-npc-stats">
+
+        <label>
+            Current Wounds
+            <input
+                    type="number"
+                    name="system.wounds.value"
+                    value="{{system.wounds.value}}"
+                    step="1"
+            >
+        </label>
+
+        <label>
+            Maximum Wounds
+            <input
+                    type="number"
+                    name="system.wounds.max"
+                    value="{{system.wounds.max}}"
+                    min="1"
+                    step="1"
+            >
+        </label>
+
+        <label>
+            Initiative
+            <input
+                    type="number"
+                    name="system.activeValues.initiative.value"
+                    value="{{system.activeValues.initiative.value}}"
+                    step="1"
+            >
+        </label>
+
+    </section>
+
+    <section>
+        <label>
+            Notes
+            <textarea
+                    name="system.notes"
+                    rows="7"
+            >{{system.notes}}</textarea>
+        </label>
+    </section>
+
+</div>
