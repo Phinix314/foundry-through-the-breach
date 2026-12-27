@@ -44,9 +44,18 @@
     - 0.0.8.3.5 Add/remove individual attacks, starting with one attack.
   - 0.0.8.4 NPC Actor
     - 0.0.8.4.1 Separate NPC actor type and data model and stop NPCs from automatic Twist Deck and hand creation.
-    - 0.0.8.4.3 Basic NPC sheet with name, portrait, Wounds, Initiative and notes.
-    Token integration and combat tracker support similar to fated charackters.
+      - 0.0.8.4.2 Basic NPC sheet with name, portrait, Wounds, Initiative and notes.  Token integration and combat tracker support similar to fated charackters.
   - 0.0.8.5 Magic
+    - 0.0.8.5.1 Magic tab and Magical Skills
+    ---- Current -----
+    - 0.0.8.5.2 Multiple TN support
+    - 0.0.8.5.3 Magical Theory and Grimoires
+    - 0.0.8.5.4 Magia and Immuto
+    - 0.0.8.5.5 Spell construction
+    - 0.0.8.5.6 Spellcasting
+    - 0.0.8.5.7 Saved Spells
+    - 0.0.8.5.8 Manifested Powers
+    - 0.0.8.5.9 Soulstone Usage
 - 0.1.0 First usable table prototype
   
 
@@ -88,6 +97,21 @@
   - Attacks
     - Damage flip dialog: improve modifier representation.
 - Standardize positive/negative flip iconography across dialogs.
+
+# Future Upgrades
+- Advanced Magic Automation
+  - Automatic Magical Theory effects.
+  - Advanced Immuto interactions.
+  - Combined Spell.
+  - Automatic Grimoire attunement decay.
+  - Magical Shielding.
+  - Ongoing spell effects and durations.
+  - Counter-Spelling against active effects.
+  - Automatic Soulstone charging.
+  - Area and multi-target spell resolution.
+  - Automatic condition application.
+  - Healing flips and target application.
+  - Magical compendiums.
 
 # Known Issues:
 ## Major 

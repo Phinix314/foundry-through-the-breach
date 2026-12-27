@@ -1,3 +1,7 @@
+import {
+    getSkillAspects
+} from "../data/skill-catalog.mjs";
+
 const {
     DialogV2
 } = foundry.applications.api;
@@ -43,6 +47,36 @@ function formatFlipModifier(value) {
         : "−";
 
     return symbol.repeat(Math.abs(value));
+}
+
+function renderSkillAspectField(skill) {
+    if (skill.category === "magical") {
+        const labels = getSkillAspects(skill.id)
+            .map(aspect => ASPECTS[aspect] ?? aspect)
+            .join(" / ");
+
+        return `
+            <label class="ttb-skill-test-field">
+                <span>Associated Aspects</span>
+
+                <input
+                    type="text"
+                    value="${escapeHtml(labels)}"
+                    readonly
+                />
+            </label>
+        `;
+    }
+
+    return `
+        <label class="ttb-skill-test-field">
+            <span>Aspect</span>
+
+            <select name="aspect">
+                ${renderAspectOptions(skill.aspect)}
+            </select>
+        </label>
+    `;
 }
 
 function renderAspectOptions(selectedAspect) {
@@ -512,15 +546,7 @@ export async function openSkillCustomizationDialog({
     const content = `
         <div class="ttb-skill-customization-dialog">
             <div class="ttb-skill-customization-grid">
-                <label class="ttb-skill-test-field">
-                    <span>Aspect</span>
-
-                    <select name="aspect">
-                        ${renderAspectOptions(
-        skill.aspect
-    )}
-                    </select>
-                </label>
+                ${renderSkillAspectField(skill)}
 
                 <label class="ttb-skill-test-field">
                     <span>Manual modifier</span>
@@ -715,7 +741,9 @@ export async function openSkillCustomizationDialog({
 
                 return {
                     aspect:
-                    form.elements.aspect.value,
+                        skill.category === "magical"
+                            ? skill.aspect
+                            : form.elements.aspect.value,
 
                     manualActingValueModifier:
                         parseInteger(
