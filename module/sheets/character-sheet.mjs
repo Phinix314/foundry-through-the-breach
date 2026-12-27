@@ -1,5 +1,6 @@
 import {
-    TTB_SKILL_CATEGORIES
+    TTB_SKILL_CATEGORIES,
+    getSkillAspects
 } from "../data/skill-catalog.mjs";
 
 import {
@@ -151,6 +152,44 @@ function prepareSkillRows(skills, aspects) {
     );
 }
 
+function prepareMagicalSkillRows(skillRows, aspects) {
+    return skillRows
+        .filter(row => row.data.category === "magical")
+        .map(row => {
+            const skill = row.data;
+
+            const actingValues = getSkillAspects(skill.id)
+                .map(aspect => {
+                    const aspectValue =
+                        Number(aspects?.[aspect] ?? 0);
+
+                    const aspectLabel =
+                        ASPECT_LABELS[aspect] ?? aspect;
+
+                    const av =
+                        skill.rating +
+                        aspectValue +
+                        skill.miscModifier;
+
+                    return {
+                        aspect,
+                        aspectLabel,
+                        aspectValue,
+                        av,
+                        tooltip:
+                            `Rank ${skill.rating} + ` +
+                            `${aspectLabel} ${aspectValue} + ` +
+                            `Misc ${skill.miscModifierLabel} = AV ${av}`
+                    };
+                });
+
+            return {
+                ...row,
+                actingValues
+            };
+        });
+}
+
 function groupSkillRows(skillRows) {
     return Object.entries(
         TTB_SKILL_CATEGORIES
@@ -254,6 +293,12 @@ export class TTBCharacterSheet extends ActorSheetV1 {
 
         context.skillColumns =
             buildSkillColumns(skillGroups);
+
+        context.magicalSkills =
+            prepareMagicalSkillRows(
+                skillRows,
+                system.aspects
+            );
 
         context.rows = {
             attacks: rowData(
@@ -691,11 +736,19 @@ export class TTBCharacterSheet extends ActorSheetV1 {
             return;
         }
 
+        const requestedAspect =
+            event.currentTarget.dataset.aspect;
+
+        const aspect =
+            !isAttack &&
+            skill.category === "magical" &&
+            getSkillAspects(skill.id).includes(requestedAspect)
+                ? requestedAspect
+                : skill.aspect;
+
         const aspectValue =
             Number(
-                this.actor.system.aspects?.[
-                    skill.aspect
-                    ] ?? 0
+                this.actor.system.aspects?.[aspect] ?? 0
             );
 
         const baseActingValue =
@@ -716,7 +769,8 @@ export class TTBCharacterSheet extends ActorSheetV1 {
                 skill.inherentFlipModifier ?? 0
             );
 
-        const aspectLabel = ASPECT_LABELS[skill.aspect] ?? skill.aspect;
+        const aspectLabel =
+            ASPECT_LABELS[aspect] ?? aspect;
 
         return this._openCharacterTest({
             source: {

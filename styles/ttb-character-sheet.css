@@ -1343,3 +1343,48 @@ input[name="triggerName"] {
     color: #962e20;
     opacity: 1;
 }
+
+/* ----------------------------------------- */
+/* Character Sheet: Magic                    */
+/* ----------------------------------------- */
+
+.ttb-character-sheet .ttb-magic-skill-table th:nth-child(2),
+.ttb-character-sheet .ttb-magic-skill-table th:nth-child(3) {
+    text-align: center;
+}
+
+.ttb-character-sheet .ttb-magic-skill-table td {
+    padding: 4px 8px;
+}
+
+.ttb-character-sheet .ttb-magic-skill-table
+.ttb-skill-name-actions {
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.ttb-character-sheet .ttb-magic-acting-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ttb-character-sheet .ttb-magic-av {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 6px;
+    min-width: 0;
+}
+
+.ttb-character-sheet .ttb-magic-av strong {
+    margin-left: auto;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.ttb-character-sheet .ttb-magic-av + .ttb-magic-av {
+    border-left: 1px solid rgba(65, 40, 20, 0.3);
+    border-radius: 0;
+    padding-left: 12px;
+}

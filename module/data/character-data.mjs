@@ -379,6 +379,32 @@ export function calculateCharacterDerivedValues(
 }
 
 export class TTBCharacterData extends foundry.abstract.TypeDataModel {
+    static migrateData(source, options) {
+        source = super.migrateData(source, options);
+
+        if (!Array.isArray(source.skills)) {
+            return source;
+        }
+
+        const existingIds = new Set(
+            source.skills.map(skill => skill.id)
+        );
+
+        for (const definition of TTB_SKILL_DEFINITIONS) {
+            if (existingIds.has(definition.id)) {
+                continue;
+            }
+
+            source.skills.push(
+                skillRow(definition)
+            );
+
+            existingIds.add(definition.id);
+        }
+
+        return source;
+    }
+
     static defineSchema() {
         return {
             station: textField(),
