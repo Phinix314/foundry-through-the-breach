@@ -110,23 +110,36 @@ export class TTBToken
     _refreshState() {
         super._refreshState();
 
-        /*
-         * OWNER normally means visible only to owners.
-         * For TTB Wounds bars it instead means:
-         *
-         * - always visible to owners;
-         * - visible to everyone else while hovering.
-         */
-        if (
-            this.document.displayBars ===
-            CONST.TOKEN_DISPLAY_MODES.OWNER &&
-            !this.document.isSecret &&
-            this.actor
-        ) {
+        if (this.document.isSecret || !this.actor) {
+            return;
+        }
+
+        const modes = CONST.TOKEN_DISPLAY_MODES;
+
+        const hovering =
+            this.hover ||
+            this.layer.highlightObjects;
+
+        // NPCs: GM always sees names and wounds.
+        // Players see them while hovering.
+        if (this.actor.type === "npc") {
+            if (this.document.displayName === modes.HOVER) {
+                this.nameplate.visible =
+                    game.user.isGM || hovering;
+            }
+
+            if (this.document.displayBars === modes.HOVER) {
+                this.bars.visible =
+                    game.user.isGM || hovering;
+            }
+
+            return;
+        }
+
+        // Fated: preserve existing wound visibility.
+        if (this.document.displayBars === modes.OWNER) {
             this.bars.visible =
-                this.isOwner ||
-                this.hover ||
-                this.layer.highlightObjects;
+                this.isOwner || hovering;
         }
     }
 }

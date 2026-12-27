@@ -83,8 +83,11 @@
 
 .ttb-npc-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns:
+        minmax(0, 2fr)
+        minmax(90px, 1fr);
+    align-items: start;
+    gap: 16px;
 }
 
 .ttb-npc-content label {
@@ -104,4 +107,112 @@
 .ttb-npc-stats input {
     text-align: center;
     font-weight: 700;
+}
+
+/* ----------------------------------------- */
+/* NPC Wounds                                */
+/* ----------------------------------------- */
+
+.ttb-npc-wounds {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ttb-npc-wound-controls {
+    display: grid;
+    grid-template-columns:
+        30px
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr)
+        30px;
+    align-items: center;
+    gap: 5px;
+}
+
+.ttb-npc-wound-controls > button {
+    width: 30px;
+    height: 32px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+
+    border: 1px solid #785d40;
+    border-radius: 3px;
+    background: #d7c5a5;
+    color: #352319;
+}
+
+.ttb-npc-wound-controls > button:hover {
+    background: #bda37c;
+}
+
+.ttb-npc-wound-controls > input {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.ttb-npc-wound-controls > span {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ttb-npc-wound-bar {
+    height: 9px;
+    margin-top: 2px;
+    overflow: hidden;
+
+    background: #baaa8c;
+    border: 1px solid #785d40;
+    border-radius: 3px;
+}
+
+.ttb-npc-wound-fill {
+    height: 100%;
+    background: #2f9e44;
+    transition: width 150ms ease;
+}
+
+.ttb-npc-wound-fill.negative {
+    background: #b3261e;
+}
+
+/* NPC Initiative */
+
+.ttb-npc-initiative {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ttb-npc-initiative .ttb-npc-initiative-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+
+    width: fit-content;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ttb-npc-initiative .ttb-npc-initiative-button:hover {
+    color: #962e20;
+    text-shadow: none;
 }

@@ -8,7 +8,7 @@ export class TTBActor
         isBar = true
     ) {
         if (
-            this.type !== "character" ||
+            !["character", "npc"].includes(this.type) ||
             attribute !== "wounds" ||
             !isBar
         ) {

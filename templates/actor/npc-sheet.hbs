@@ -28,36 +28,84 @@
 
     <section class="ttb-npc-stats">
 
-        <label>
-            Current Wounds
-            <input
-                    type="number"
-                    name="system.wounds.value"
-                    value="{{system.wounds.value}}"
-                    step="1"
-            >
-        </label>
+        <div class="ttb-npc-wounds">
+            <strong>Wounds</strong>
 
-        <label>
-            Maximum Wounds
-            <input
-                    type="number"
-                    name="system.wounds.max"
-                    value="{{system.wounds.max}}"
-                    min="1"
-                    step="1"
-            >
-        </label>
+            <div class="ttb-npc-wound-controls">
 
-        <label>
-            Initiative
+                <button
+                        type="button"
+                        data-action="adjustWounds"
+                        data-delta="-1"
+                        title="Lose one wound"
+                >
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+
+                <input
+                        type="text"
+                        data-current-wounds
+                        value="{{system.wounds.value}}"
+                        aria-label="Current wounds"
+                        title="Current Wounds: +2, -2 or =-2"
+                >
+
+                <span>/</span>
+
+                <input
+                        type="number"
+                        name="system.wounds.max"
+                        value="{{system.wounds.max}}"
+                        min="1"
+                        step="1"
+                        aria-label="Maximum wounds"
+                        title="Maximum Wounds"
+                >
+
+                <button
+                        type="button"
+                        data-action="adjustWounds"
+                        data-delta="1"
+                        title="Heal one wound"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+
+            </div>
+
+            <div class="ttb-npc-wound-bar">
+                <div
+                        class="ttb-npc-wound-fill
+                        {{#if woundBar.negative}}
+                            negative
+                        {{/if}}"
+                        style="width: {{woundBar.percentage}}%;"
+                ></div>
+            </div>
+        </div>
+
+        <div class="ttb-npc-initiative">
+
+            <button
+                    type="button"
+                    class="ttb-npc-initiative-button"
+                    data-action="setInitiative"
+                    title="Set initiative in the active encounter"
+            >
+                <i class="fa-solid fa-swords"
+                   aria-hidden="true"></i>
+
+                Initiative
+            </button>
+
             <input
                     type="number"
                     name="system.activeValues.initiative.value"
                     value="{{system.activeValues.initiative.value}}"
                     step="1"
             >
-        </label>
+
+        </div>
 
     </section>
 

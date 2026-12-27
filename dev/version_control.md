@@ -44,8 +44,8 @@
     - 0.0.8.3.5 Add/remove individual attacks, starting with one attack.
   - 0.0.8.4 NPC Actor
     - 0.0.8.4.1 Separate NPC actor type and data model and stop NPCs from automatic Twist Deck and hand creation.
-    - 0.0.8.4.2 Basic NPC sheet with name, portrait, Wounds, Initiative and notes.
-    - 0.0.8.4.3 Token integration and combat tracker support similar to fated charackters.
+    - 0.0.8.4.3 Basic NPC sheet with name, portrait, Wounds, Initiative and notes.
+    Token integration and combat tracker support similar to fated charackters.
   - 0.0.8.5 Magic
 - 0.1.0 First usable table prototype
   

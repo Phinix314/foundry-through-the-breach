@@ -160,6 +160,11 @@ Hooks.once("init", () => {
         character: {
             bar: ["wounds"],
             value: []
+        },
+
+        npc: {
+            bar: ["wounds"],
+            value: []
         }
     };
 
@@ -193,6 +198,36 @@ Hooks.once("init", () => {
         }
 
         async _onRollInitiative(combatant) {
+            if (combatant.actor?.type === "npc") {
+                if (!game.user.isGM) {
+                    ui.notifications.warn(
+                        "Only the GM can set NPC initiative."
+                    );
+
+                    return this.viewed;
+                }
+
+                const initiative =
+                    combatant.actor.system
+                        .activeValues.initiative.value;
+
+                try {
+                    await combatant.parent.setInitiative(
+                        combatant.id,
+                        initiative
+                    );
+                } catch (error) {
+                    console.error(
+                        "through-the-breach | NPC Initiative failed",
+                        error
+                    );
+
+                    ui.notifications.error(error.message);
+                }
+
+                return this.viewed;
+            }
+
             const sheet = combatant.actor?.sheet;
 
             if (typeof sheet?.flipInitiativeForCombatant !== "function") {
@@ -366,18 +401,32 @@ Hooks.once("ready", async () => {
 });
 
 Hooks.on("preCreateActor", (actor) => {
-    if (actor.type !== "character") {
+    if (!["character", "npc"].includes(actor.type)) {
         return;
     }
 
-    actor.updateSource({
-        "prototypeToken.displayName": CONST.TOKEN_DISPLAY_MODES.ALWAYS,
+    const isNpc = actor.type === "npc";
+
+    const defaults = {
+        "prototypeToken.displayName":
+            isNpc
+                ? CONST.TOKEN_DISPLAY_MODES.HOVER
+                : CONST.TOKEN_DISPLAY_MODES.ALWAYS,
+
         "prototypeToken.bar1.attribute":
             "wounds",
 
         "prototypeToken.displayBars":
-        CONST.TOKEN_DISPLAY_MODES.OWNER
-    });
+            isNpc
+                ? CONST.TOKEN_DISPLAY_MODES.HOVER
+                : CONST.TOKEN_DISPLAY_MODES.OWNER
+    };
+
+    if (isNpc) {
+        defaults["prototypeToken.actorLink"] = false;
+    }
+
+    actor.updateSource(defaults);
 });
 
 Hooks.on("createActor", async (actor) => {
